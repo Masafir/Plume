@@ -8,9 +8,11 @@
 
 Des fonds vidéo pour Windows, une vidéo par écran, avec un lecteur natif pensé pour limiter les ressources.
 
-[**Télécharger la prérelease →**](https://github.com/Masafir/Plume/releases/tag/v0.2.0-alpha)
+<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.0.0-Setup.exe"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Plume%201.0.0%20pour%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger Plume 1.0.0 pour Windows" height="44" /></a>
 
-![Version](https://img.shields.io/badge/version-0.2.0--alpha-648cff)
+<sub>Windows 11 x64 · installation sans droits administrateur · <a href="https://github.com/Masafir/Plume/releases/latest">autres fichiers</a></sub>
+
+![Version](https://img.shields.io/badge/version-1.0.0-648cff)
 ![Windows](https://img.shields.io/badge/Windows-11%20x64-0078D4)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C)
 ![Licence](https://img.shields.io/badge/licence-MIT-38a169)
@@ -23,13 +25,13 @@ Des fonds vidéo pour Windows, une vidéo par écran, avec un lecteur natif pens
 
 Plume est né d’une idée simple : profiter d’un fond d’écran animé sans embarquer un navigateur ou un gros framework. Le projet utilise C++ et les composants vidéo de Windows pour lire des fichiers locaux derrière les icônes du bureau.
 
-La priorité est de réduire la consommation de mémoire et de garder un fonctionnement discret. **Plume est encore en alpha** : cette première version permet de tester le lecteur, l’interface et le comportement sur plusieurs écrans. L’optimisation continue à partir de ces essais.
+La priorité est de réduire la consommation de mémoire et de garder un fonctionnement discret. L’optimisation continue à partir des mesures réelles.
 
 ## Ce que vous pouvez faire
 
-- **Une vidéo différente par écran**, depuis une interface avec des aperçus animés.
+- **Une vidéo différente par écran**, depuis une interface claire ou sombre avec des aperçus animés ; glissez une vidéo sur un écran pour l’y mettre.
 - **Lecture en boucle**, avec remplissage de l’écran ou affichage de l’image entière.
-- **Préparation des vidéos sur le GPU NVIDIA**, avec progression et estimation du temps restant.
+- **Préparation des vidéos sur la carte graphique** (NVIDIA, AMD ou Intel), avec repli automatique sur le processeur, progression et estimation du temps restant.
 - **Imports limités à 30 images/s par défaut**, ou conservation de la cadence d’origine au choix.
 - **Pause automatique** en plein écran, sur batterie, au verrouillage et pendant la veille.
 - **Fonctionnement en arrière-plan** : fermer l’interface laisse les fonds actifs.
@@ -39,17 +41,16 @@ Les vidéos originales restent intactes. Si une préparation est nécessaire, Pl
 
 ## Installer et démarrer
 
-1. Ouvrez la [prérelease **v0.2.0-alpha**](https://github.com/Masafir/Plume/releases/tag/v0.2.0-alpha).
-2. Dans **Assets**, téléchargez **Plume-0.2.0-alpha-Setup.exe**.
-3. Lancez le setup et choisissez vos raccourcis. L’installation se fait pour votre compte utilisateur, sans droits administrateur.
-4. Si proposé, installez **FFmpeg** pour préparer vos vidéos sur le GPU NVIDIA. Cette option nécessite Internet.
-5. Lancez **Plume**, sélectionnez un écran, puis cliquez sur **Choisir une vidéo…**. Répétez pour les autres écrans.
+1. Téléchargez **[Plume-1.0.0-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.0.0-Setup.exe)** (ou une autre version depuis la [page des releases](https://github.com/Masafir/Plume/releases)).
+2. Lancez le setup et choisissez vos raccourcis. L’installation se fait pour votre compte utilisateur, sans droits administrateur.
+3. Si proposé, installez **FFmpeg** pour préparer vos vidéos. Cette option nécessite Internet.
+4. Lancez **Plume**, puis sur la carte d’un écran cliquez sur **Choisir une vidéo**, ou glissez-y un fichier. Répétez pour les autres écrans.
 
 Pendant une préparation, la vidéo précédente reste active. Une vidéo 4K longue peut demander plusieurs minutes : la barre indique l’avancement réel.
 
 **Au quotidien :** fermez l’interface pour laisser Plume tourner ; utilisez l’icône de notification pour la rouvrir, mettre en pause ou quitter.
 
-> La version alpha est non signée : Windows peut afficher un avertissement d’éditeur inconnu. Téléchargez depuis la release du projet. Le [guide d’installation](docs/INSTALLATION.md) détaille les avertissements Windows, la version portable et la désinstallation.
+> Le setup n’est pas signé : Windows peut afficher un avertissement d’éditeur inconnu. Téléchargez depuis la release du projet. Le [guide d’installation](docs/INSTALLATION.md) détaille les avertissements Windows, la version portable et la désinstallation.
 
 ## Configuration requise
 
@@ -57,10 +58,10 @@ Pendant une préparation, la vidéo précédente reste active. Une vidéo 4K lon
 | :--- | :--- |
 | Système | Windows 11 64 bits, bureau Explorer et Media Foundation |
 | Lecture vidéo | GPU compatible D3D11 et décodage matériel H.264 |
-| Préparation GPU | NVIDIA compatible CUDA / NVDEC / NVENC, et FFmpeg |
+| Préparation des vidéos | FFmpeg ; carte NVIDIA (NVENC), AMD (AMF) ou Intel (Quick Sync), sinon le processeur |
 | Stockage | Espace disponible pour les copies vidéo préparées |
 
-La version actuelle a été testée sur **NVIDIA RTX 2070 SUPER**. La lecture sur Intel/AMD reste à valider ; la préparation GPU est actuellement réservée à NVIDIA. Windows N nécessite le Media Feature Pack.
+Plume a été testé sur **NVIDIA RTX 2070 SUPER**. Sur AMD et Intel, la préparation utilise leur encodeur matériel ; si celui-ci échoue, Plume bascule tout seul sur le processeur. Windows N nécessite le Media Feature Pack.
 
 Aucun runtime .NET, Electron ou Visual C++ supplémentaire n’est nécessaire pour le lecteur. Les vidéos déjà compatibles peuvent être lues sans FFmpeg.
 
@@ -94,7 +95,7 @@ Pour compiler, installez Visual Studio Build Tools 2022 avec les outils C++ x64,
 .\build.ps1
 ```
 
-La version avec interface est générée dans `dist\V0\PlumeV0.exe`.
+La version avec interface est générée dans `dist\V0\PlumeV0.exe`. Pour produire le setup et les archives (Inno Setup 6 requis) : `.\tools\build-release.ps1`.
 
 | Documentation | Contenu |
 | :--- | :--- |

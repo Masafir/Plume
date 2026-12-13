@@ -1,12 +1,12 @@
 # Plume — Installation et utilisation
 
-Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **0.2.0-alpha** est une première version de test destinée à Windows 11 64 bits.
+Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.0.0** est destinée à Windows 11 64 bits.
 
 ## Installation recommandée
 
-1. Télécharger **Plume-0.2.0-alpha-Setup.exe** depuis la page officielle de publication.
+1. Télécharger **Plume-1.0.0-Setup.exe** depuis la page officielle de publication.
 2. Fermer une éventuelle version de Plume déjà ouverte, puis lancer le setup.
-3. Choisir les raccourcis et, si nécessaire, **Installer FFmpeg** pour préparer les vidéos sur un GPU NVIDIA. Cette option nécessite Internet et télécharge une application tierce via WinGet ; elle est facultative.
+3. Choisir les raccourcis et, si nécessaire, **Installer FFmpeg** pour préparer les vidéos. Cette option nécessite Internet et télécharge une application tierce via WinGet ; elle est facultative.
 4. Lancer **Plume** depuis le menu Démarrer.
 
 L’installation se fait dans le compte utilisateur, sans droits administrateur. Aucun runtime Visual C++, .NET ou Electron n’est à installer pour le lecteur. Le lancement automatique à l’ouverture de session est facultatif et désactivé par défaut.
@@ -20,21 +20,21 @@ Télécharger **Plume.exe**, le placer dans un dossier de son choix et le lancer
 ## Configuration requise
 
 - Windows 11 64 bits, avec le bureau Explorer et Media Foundation. Windows 10 n’a pas encore été validé. Windows N nécessite le Media Feature Pack.
-- Carte graphique prenant en charge D3D11, le traitement vidéo et le décodage matériel H.264, avec un pilote à jour. Le fonctionnement a été vérifié sur NVIDIA ; Intel/AMD restent à tester pour la lecture.
-- **Import GPU : carte NVIDIA compatible CUDA/NVDEC/NVENC et FFmpeg.** L’import GPU ne prend actuellement pas en charge Intel/AMD ; aucun repli CPU automatique n’est utilisé.
+- Carte graphique prenant en charge D3D11, le traitement vidéo et le décodage matériel H.264, avec un pilote à jour. Le fonctionnement a été vérifié sur NVIDIA ; la lecture sur Intel et AMD passe par les mêmes composants Windows.
+- **Préparation des vidéos : FFmpeg.** Plume utilise l’encodeur de la carte graphique (NVIDIA NVENC, AMD AMF ou Intel Quick Sync) et passe automatiquement au processeur si la carte ne peut pas le faire.
 - Assez d’espace disque pour les copies préparées. Une vidéo 4K peut occuper plusieurs centaines de Mo ; les originales restent intactes.
 
 ## Choisir ses vidéos
 
-Sélectionner une carte d’écran, puis **Choisir une vidéo…**. Répéter pour les autres écrans : les vidéos peuvent être différentes. Les aperçus animés réutilisent les images décodées du fond.
+Sur la carte d’un écran, cliquer sur **Choisir une vidéo**, ou glisser un fichier vidéo dessus. Répéter pour les autres écrans : les vidéos peuvent être différentes. Les aperçus animés réutilisent les images décodées du fond.
 
-Un MP4 H.264 progressif SDR, avec pixels carrés et sans images B, peut être lu directement. Les autres fichiers courants sont préparés sur le GPU, à leur résolution d’origine. Le choix **Prochains imports** permet de limiter à 30 images/s ou de conserver la cadence d’origine. Une vidéo déjà compatible dont la cadence dépasse la limite choisie est également préparée.
+Un MP4 H.264 progressif SDR, avec pixels carrés et sans images B, peut être lu directement. Les autres fichiers courants sont préparés à leur résolution d’origine, sur la carte graphique ou à défaut sur le processeur. Le choix **Préparation des vidéos** permet de limiter à 30 images/s ou de conserver la cadence d’origine. Une vidéo déjà compatible dont la cadence dépasse la limite choisie est également préparée.
 
 La barre avance selon le travail réellement effectué. Elle indique le pourcentage, le temps écoulé et une estimation du temps restant. Elle reste à zéro pendant l’analyse initiale et n’affiche pas d’animation en boucle. Une vidéo longue ou à haute cadence peut prendre plusieurs minutes. La vidéo précédente continue pendant la préparation.
 
-**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer de cet écran** arrête son fond. **Pause** suspend les fonds. Le logiciel se met aussi en pause sur batterie, lors d’un plein écran sur l’écran concerné, du verrouillage et de la veille.
+**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer** arrête le fond de cet écran. **Pause** suspend les fonds. Le logiciel se met aussi en pause sur batterie, lors d’un plein écran sur l’écran concerné, du verrouillage et de la veille.
 
-Fermer l’interface laisse les fonds actifs. L’icône de notification ou un nouveau lancement rouvre l’interface. **Quitter** arrête Plume et une éventuelle préparation en cours.
+Fermer l’interface laisse les fonds actifs. L’icône de notification ou un nouveau lancement rouvre l’interface. Le menu **⋯** propose **Quitter**, qui arrête Plume et une éventuelle préparation en cours.
 
 ## Installer FFmpeg séparément
 

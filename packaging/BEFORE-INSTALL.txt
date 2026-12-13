@@ -1,8 +1,8 @@
-Plume 0.2.0-alpha - Informations avant installation
+Plume 1.0.0 - Informations avant installation
 
 Plume affiche des vidéos derrière les icônes du bureau. L'installation se fait uniquement dans votre compte Windows, sans droits administrateur. Le démarrage automatique est facultatif.
 
-Cette version est destinée à Windows 11 x64. La lecture nécessite le décodage matériel H.264. L'import de fichiers courants nécessite actuellement une carte NVIDIA compatible CUDA/NVDEC/NVENC. La limite de 50 Mo de RAM n'est pas encore atteinte.
+Cette version est destinée à Windows 11 x64. La lecture nécessite le décodage matériel H.264. La préparation des vidéos utilise FFmpeg : sur la carte graphique (NVIDIA, AMD ou Intel) quand c'est possible, sinon sur le processeur.
 
 Si FFmpeg manque, une option permet de l'installer via WinGet. En sélectionnant cette option puis en cliquant sur Installer, vous autorisez son téléchargement, son installation dans votre compte et l'acceptation des accords de la source WinGet et du paquet. Cette application tierce est distribuée sous GPLv3 par Gyan/FFmpeg. Elle ne tourne que pendant la préparation et vos vidéos originales sont conservées.
 

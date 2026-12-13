@@ -10,7 +10,7 @@ if (-not $SkipBuild) { & (Join-Path $projectRoot 'build.ps1') }
 $binary = Join-Path $projectRoot 'build\Release\PlumeV0.exe'
 if (-not (Test-Path -LiteralPath $binary)) { throw 'Compiler PlumeV0 en Release avant de créer la distribution.' }
 $version = (Get-Item -LiteralPath $binary).VersionInfo.ProductVersion
-if ($version -notmatch '^\d+\.\d+\.\d+-alpha$') { throw 'Version de produit absente ou inattendue dans le PE.' }
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version de produit absente ou inattendue dans le PE.' }
 $signature = Get-AuthenticodeSignature -LiteralPath $binary
 if ($RequireSignature -and $signature.Status -ne 'Valid') { throw 'Une signature Authenticode reconnue est nécessaire avec -RequireSignature.' }
 if (-not $IsccPath) {
@@ -64,7 +64,7 @@ $entries = @($artifacts | ForEach-Object {
 })
 $entries | ForEach-Object { $_.sha256 + '  ' + $_.file } | Set-Content -LiteralPath (Join-Path $releaseDir 'SHA256SUMS.txt') -Encoding utf8
 [ordered]@{
-    product='Plume';version=$version;architecture='x64';channel='alpha';license='MIT'
+    product='Plume';version=$version;architecture='x64';channel='stable';license='MIT'
     generatedUtc=[DateTime]::UtcNow.ToString('o')
     applicationSignature=$signature.Status.ToString();setupSignature=$setupSignature.Status.ToString()
     ffmpegBundled=$false;artifacts=$entries

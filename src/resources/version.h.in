@@ -1,2 +1,2 @@
 #pragma once
-#define PLUME_VERSION L"@PROJECT_VERSION@-alpha"
+#define PLUME_VERSION L"@PROJECT_VERSION@"

@@ -226,6 +226,12 @@ int RunApplication(HINSTANCE instance) {
                 if (!app.importScreen.starts_with(L"\\\\.\\"))
                     app.importScreen = L"\\\\.\\" + app.importScreen;
                 app.importTest = argv[++i];
+            } else if (arg == L"--encoder") {
+                if (++i >= argc)
+                    throw Failure{E_INVALIDARG, L"--encoder nvidia|amd|intel|cpu"};
+                std::wstring name = argv[i];
+                app.forceEncoder = name == L"nvidia" ? L"NVIDIA" : name == L"amd" ? L"AMD"
+                                 : name == L"intel" ? L"Intel" : name == L"cpu" ? L"processeur" : name;
             } else if (arg == L"--decoder-samples") {
                 if (++i >= argc)
                     throw Failure{E_INVALIDARG, L"Minimum de sortie manquant"};

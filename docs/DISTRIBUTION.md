@@ -41,7 +41,7 @@ Ne pas modifier les binaires après signature. Mettre à jour les mentions de si
 
 1. Tester le setup avec un compte Windows standard, puis mise à jour et désinstallation. Vérifier les données conservées et l'autostart facultatif.
 2. Tester un PC Windows 11 sans FFmpeg : option WinGet, absence d'Internet/WinGet, puis lancement. L'installation de la dépendance ne doit pas être déclarée réussie si elle échoue.
-3. Tester au moins une autre carte NVIDIA. La lecture sur Intel/AMD et Windows 10 reste à valider ; l'import est actuellement NVIDIA uniquement.
+3. Tester au moins une autre carte NVIDIA. Valider la lecture et la préparation (AMF, Quick Sync) sur Intel/AMD, ainsi que Windows 10 ; en cas d'échec de l'encodeur matériel, le processeur prend le relais.
 4. Vérifier les signatures retenues et les fichiers dans les archives. Scanner les artefacts finaux avec l'antivirus local. Une absence de détection locale ne garantit pas l'absence de blocage sur tous les systèmes.
 5. Créer une page de publication stable contenant setup, portable, sources MIT, SHA-256, guide, limites et moyen de signaler un problème. Aucun dépôt public ni site de téléchargement n'a encore été créé.
 

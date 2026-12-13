@@ -1,38 +1,46 @@
 #pragma once
 #include "settings.h"
 #include "gpu_import.h"
+#include <d2d1.h>
+#include <dwrite.h>
+#include <windowsx.h>
 namespace v0 {
-// Stable Win32 IDs shared by command dispatch and layout; keep numbers out of UI code.
-enum ControlId {
-    ScreenSelector = 10,
-    ChooseVideoButton,
-    RemoveVideoButton,
-    PauseButton,
-    RefreshScreensButton,
-    QuitButton,
-    CancelImportButton,
-    ScalingSelector,
-    VideoPathField,
-    StatusLabel,
-    MemoryLabel,
-    ImportProgress,
-    ImportProfileSelector,
-    ImportProfileLabel,
+// Actions de l'interface, dessinée en Direct2D (pas de contrôles Win32 : seuls les aperçus sont des fenêtres).
+enum class Action {
+    None,
+    Pause,        // pause / reprise de tous les écrans
+    More,         // menu ⋯
+    Choose,       // index = écran
+    Remove,       // index = écran
+    Cancel,       // annuler la préparation
+    Fill,         // index 1 = remplir l'écran, 0 = vidéo entière
+    ImportRate,   // index 1 = 30 images/s, 0 = cadence d'origine
+};
+struct Hit {
+    D2D1_RECT_F rect{};
+    Action action = Action::None;
+    int index = 0;
+    bool enabled = true;
 };
 struct Card {
     std::wstring device;
-    HWND window = nullptr;
-    RECT bounds{};
+    HWND window = nullptr; // aperçu vidéo (rendu par le lecteur)
+    D2D1_RECT_F bounds{};  // carte entière, en DIP
+    D2D1_RECT_F preview{}; // zone de l'aperçu, en DIP
 };
-constexpr COLORREF Background = RGB(245, 247, 251), Ink = RGB(29, 39, 55), Accent = RGB(45, 104, 220);
+struct Theme {
+    D2D1_COLOR_F bg, surface, hover, border, ink, muted, faint, accent, accentHover, accentInk, accentSoft, success,
+        previewBg;
+};
 
-extern HWND panel, screens, path, status, memory, progressBar;
-extern HFONT font, titleFont;
-extern HBRUSH backgroundBrush;
+extern HWND panel;
 extern UINT dpi;
 extern std::vector<Screen> displays;
 extern std::vector<Card> cards;
 extern std::wstring message;
+extern std::wstring progressDetail; // « 42 % · ≈ 12 s restantes » sur la carte en préparation
+extern bool dark;
+extern Theme theme;
 State* Target(const std::wstring& device);
 void Stop(State& target);
 void Assign(const std::wstring& device, const std::wstring& video, const std::wstring& source);
@@ -40,7 +48,12 @@ void Error(Failure failure);
 void ReleasePreviews();
 void BindPreviews();
 void BuildCards();
-void PaintPanel(HWND window);
-void DrawButton(const DRAWITEMSTRUCT& item);
-LRESULT CALLBACK ProgressProc(HWND, UINT, WPARAM, LPARAM);
+void PaintPanel();
+void ApplyTheme();
+void DiscardGraphics();
+const Hit* HitAt(D2D1_POINT_2F p);
+extern std::vector<Hit> hits;
+extern Action hoverAction; // bouton survolé
+extern int hoverIndex;
+D2D1_POINT_2F PanelPoint(LPARAM l);
 } // namespace v0

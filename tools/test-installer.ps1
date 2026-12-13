@@ -1,4 +1,4 @@
-param([string]$Version='0.2.0-alpha')
+param([string]$Version='1.0.0')
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
 $testDirectory=[IO.Path]::GetFullPath((Join-Path $projectRoot 'dist\installer-smoke'))

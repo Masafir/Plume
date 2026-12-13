@@ -5,7 +5,7 @@
   #define PayloadDir SourceRoot + "\dist\release-payload"
 #endif
 #ifndef AppVersion
-  #define AppVersion "0.2.0-alpha"
+  #define AppVersion "1.0.0"
 #endif
 #ifndef OutputDir
   #define OutputDir SourceRoot + "\dist\release"
@@ -32,7 +32,7 @@ InfoBeforeFile={#SourceRoot}\packaging\BEFORE-INSTALL.txt
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-VersionInfoVersion=0.2.0.0
+VersionInfoVersion=1.0.0.0
 VersionInfoDescription=Plume - Installation pour le compte utilisateur
 CloseApplications=yes
 RestartApplications=no
@@ -51,7 +51,7 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Créer un raccourci sur le bureau"; Flags: unchecked
 Name: "autostart"; Description: "Lancer Plume à l'ouverture de session"; Flags: unchecked
-Name: "ffmpeg"; Description: "Installer FFmpeg pour l'import GPU NVIDIA (Internet requis, licence GPLv3)"; Check: NeedsFFmpeg
+Name: "ffmpeg"; Description: "Installer FFmpeg pour préparer les vidéos (Internet requis, licence GPLv3)"; Check: NeedsFFmpeg
 
 [Files]
 Source: "{#PayloadDir}\Plume.exe"; DestDir: "{app}"; Flags: ignoreversion

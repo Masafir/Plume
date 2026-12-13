@@ -1,6 +1,6 @@
 # Plume V0 — Test utilisateur
 
-Double-cliquer sur **PlumeV0.exe**. Choisir un écran actif dans la liste, puis **Choisir une vidéo…**. Répéter pour chaque écran : les vidéos peuvent être différentes.
+Double-cliquer sur **PlumeV0.exe**. Sur la carte d’un écran, cliquer sur **Choisir une vidéo** ou y glisser un fichier. Répéter pour chaque écran : les vidéos peuvent être différentes.
 
 Les MP4 compatibles sont lus directement. Les autres vidéos sont préparées en H.264 par **décodage CUDA + encodage NVIDIA NVENC**, à leur résolution d’origine. L’original n’est pas modifié. La vidéo précédente continue pendant l’import. FFmpeg se ferme une fois la préparation terminée. Aucun repli CPU automatique : si le GPU ne prend pas en charge le fichier, l’import indique une erreur.
 

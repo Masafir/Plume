@@ -83,6 +83,7 @@ struct State {
     bool showSettings = false;
     std::wstring importTest;
     std::wstring importScreen;
+    std::wstring forceEncoder; // tests : limite la préparation à un encodeur (« NVIDIA », « AMD », « Intel », « processeur »)
     Handle openSettingsRequest;
     std::wstring previousVideo, previousSource;
     UINT64 nextAudit = 0;
