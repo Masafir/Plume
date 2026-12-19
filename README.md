@@ -8,11 +8,11 @@
 
 Des fonds vidéo pour Windows, une vidéo par écran, avec un lecteur natif pensé pour limiter les ressources.
 
-<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.0.0-Setup.exe"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Plume%201.0.0%20pour%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger Plume 1.0.0 pour Windows" height="44" /></a>
+<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.0.1-Setup.exe"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Plume%201.0.1%20pour%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger Plume 1.0.1 pour Windows" height="44" /></a>
 
 <sub>Windows 11 x64 · installation sans droits administrateur · <a href="https://github.com/Masafir/Plume/releases/latest">autres fichiers</a></sub>
 
-![Version](https://img.shields.io/badge/version-1.0.0-648cff)
+![Version](https://img.shields.io/badge/version-1.0.1-648cff)
 ![Windows](https://img.shields.io/badge/Windows-11%20x64-0078D4)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C)
 ![Licence](https://img.shields.io/badge/licence-MIT-38a169)
@@ -33,7 +33,7 @@ La priorité est de réduire la consommation de mémoire et de garder un fonctio
 - **Lecture en boucle**, avec remplissage de l’écran ou affichage de l’image entière.
 - **Préparation des vidéos sur la carte graphique** (NVIDIA, AMD ou Intel), avec repli automatique sur le processeur, progression et estimation du temps restant.
 - **Imports limités à 30 images/s par défaut**, ou conservation de la cadence d’origine au choix.
-- **Pause automatique** en plein écran, sur batterie, au verrouillage et pendant la veille.
+- **Pause automatique** en plein écran, quand des fenêtres cachent entièrement le fond, sur batterie, au verrouillage et pendant la veille.
 - **Fonctionnement en arrière-plan** : fermer l’interface laisse les fonds actifs.
 - **Lancement à l’ouverture de session**, facultatif.
 
@@ -41,7 +41,7 @@ Les vidéos originales restent intactes. Si une préparation est nécessaire, Pl
 
 ## Installer et démarrer
 
-1. Téléchargez **[Plume-1.0.0-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.0.0-Setup.exe)** (ou une autre version depuis la [page des releases](https://github.com/Masafir/Plume/releases)).
+1. Téléchargez **[Plume-1.0.1-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.0.1-Setup.exe)** (ou une autre version depuis la [page des releases](https://github.com/Masafir/Plume/releases)).
 2. Lancez le setup et choisissez vos raccourcis. L’installation se fait pour votre compte utilisateur, sans droits administrateur.
 3. Si proposé, installez **FFmpeg** pour préparer vos vidéos. Cette option nécessite Internet.
 4. Lancez **Plume**, puis sur la carte d’un écran cliquez sur **Choisir une vidéo**, ou glissez-y un fichier. Répétez pour les autres écrans.
@@ -103,6 +103,7 @@ La version avec interface est générée dans `dist\V0\PlumeV0.exe`. Pour produi
 | [Développement](DEVELOPMENT.md) | Organisation du code et commandes utiles |
 | [Architecture](ARCHITECTURE.md) | Choix techniques et pipeline vidéo |
 | [Mesures mémoire](MEMORY-AUDIT.md) | Méthode d’analyse et résultats |
+| [Changelog](CHANGELOG.md) | Nouveautés et corrections de chaque version |
 | [Distribution](docs/DISTRIBUTION.md) | Construction du setup et publication |
 | [Revue de sécurité](docs/SECURITY-REVIEW.md) | Périmètre vérifié et limites de la revue |
 

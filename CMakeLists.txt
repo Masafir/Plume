@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(PlumeWallpaper VERSION 1.0.0 LANGUAGES CXX RC)
+project(PlumeWallpaper VERSION 1.0.1 LANGUAGES CXX RC)
 if(NOT WIN32 OR NOT MSVC)
   message(FATAL_ERROR "Windows et MSVC sont requis")
 endif()

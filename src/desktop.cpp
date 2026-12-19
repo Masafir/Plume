@@ -1,4 +1,5 @@
 #include "app_state.h"
+#include "ui/settings.h"
 
 std::vector<Screen> Screens() {
     std::vector<Screen> result;
@@ -115,11 +116,105 @@ bool Fullscreen() {
     return r.left <= m.rcMonitor.left + 1 && r.top <= m.rcMonitor.top + 1 &&
            r.right >= m.rcMonitor.right - 1 && r.bottom >= m.rcMonitor.bottom - 1;
 }
+// Windows that hide what is behind them. Translucent and click-through overlays do not.
+bool Opaque(HWND window) {
+    if (!IsWindowVisible(window) || IsIconic(window))
+        return false;
+    LONG_PTR style = GetWindowLongPtrW(window, GWL_EXSTYLE);
+    if (style & WS_EX_TRANSPARENT)
+        return false;
+    if (style & WS_EX_LAYERED) {
+        BYTE alpha = 0;
+        DWORD flags = 0;
+        if (!GetLayeredWindowAttributes(window, nullptr, &alpha, &flags) || (flags & LWA_COLORKEY) ||
+            ((flags & LWA_ALPHA) && alpha != 255))
+            return false;
+    }
+    DWORD cloaked = 0;
+    DwmGetWindowAttribute(window, DWMWA_CLOAKED, &cloaked, sizeof(cloaked));
+    if (cloaked)
+        return false;
+    wchar_t name[64]{};
+    GetClassNameW(window, name, 64);
+    return wcscmp(name, L"Progman") != 0 && wcscmp(name, L"WorkerW") != 0;
+}
+// True when opaque windows above `below` (nullptr: all windows) hide nearly all of `areas`.
+bool Hidden(const std::vector<RECT>& areas, HWND below) {
+    struct Walk {
+        HRGN left = CreateRectRgn(0, 0, 0, 0), piece = CreateRectRgn(0, 0, 0, 0);
+        HWND below;
+        explicit Walk(HWND window) : below(window) {}
+        ~Walk() {
+            DeleteObject(left);
+            DeleteObject(piece);
+        }
+        double Area() const {
+            DWORD bytes = GetRegionData(left, 0, nullptr);
+            std::vector<DWORD> storage(bytes / sizeof(DWORD) + 1);
+            auto* data = reinterpret_cast<RGNDATA*>(storage.data());
+            if (!bytes || !GetRegionData(left, bytes, data))
+                return 0;
+            auto* rects = reinterpret_cast<const RECT*>(data->Buffer);
+            double area = 0;
+            for (DWORD i = 0; i < data->rdh.nCount; ++i)
+                area += double(rects[i].right - rects[i].left) * (rects[i].bottom - rects[i].top);
+            return area;
+        }
+    } walk(below);
+    if (!walk.left || !walk.piece)
+        return false;
+    for (const RECT& r : areas) {
+        SetRectRgn(walk.piece, r.left, r.top, r.right, r.bottom);
+        CombineRgn(walk.left, walk.left, walk.piece, RGN_OR);
+    }
+    double total = walk.Area();
+    if (total <= 0)
+        return false;
+    // EnumWindows goes from the top of the z-order to the bottom.
+    EnumWindows(
+        [](HWND window, LPARAM data) -> BOOL {
+            auto& w = *reinterpret_cast<Walk*>(data);
+            if (window == w.below)
+                return FALSE;
+            RECT r{};
+            if (Opaque(window) &&
+                SUCCEEDED(DwmGetWindowAttribute(window, DWMWA_EXTENDED_FRAME_BOUNDS, &r, sizeof(r)))) {
+                SetRectRgn(w.piece, r.left, r.top, r.right, r.bottom);
+                if (CombineRgn(w.left, w.left, w.piece, RGN_DIFF) == NULLREGION)
+                    return FALSE;
+            }
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&walk));
+    return walk.Area() < total * 0.005; // Ignore hairline gaps between snapped windows.
+}
+bool Covered() {
+    // The taskbar is ignored: only the work area has to be hidden.
+    std::vector<RECT> areas;
+    for (const auto& screen : Screens()) {
+        bool mine = state->monitorDevice.empty() ? state->options.span || screen.primary
+                                                 : screen.device == state->monitorDevice;
+        MONITORINFO info{sizeof(info)};
+        if (mine && GetMonitorInfoW(MonitorFromRect(&screen.rect, MONITOR_DEFAULTTONEAREST), &info))
+            areas.push_back(info.rcWork);
+    }
+    if (areas.empty() || !Hidden(areas, nullptr))
+        return false;
+    if constexpr (V0Build) {
+        // The settings window shows live previews of these same decoded frames.
+        HWND settings = SettingsWindow();
+        RECT r{};
+        if (settings && IsWindowVisible(settings) && !IsIconic(settings) && GetWindowRect(settings, &r) &&
+            !Hidden({r}, settings))
+            return false;
+    }
+    return true;
+}
 void UpdatePause() {
     SYSTEM_POWER_STATUS power{};
     bool onBattery = state->options.battery && GetSystemPowerStatus(&power) && power.ACLineStatus == 0;
     bool paused = !state->active || state->root->locked || state->root->sleeping ||
-                  state->root->manualPause || onBattery || Fullscreen();
+                  state->root->manualPause || onBattery || Fullscreen() || Covered();
     if (state->pause.exchange(paused) != paused)
         SetEvent(state->wake.value);
 }

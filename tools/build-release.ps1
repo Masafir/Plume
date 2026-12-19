@@ -46,7 +46,7 @@ Get-ChildItem -LiteralPath (Join-Path $projectRoot 'tools') -File | ForEach-Obje
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\INSTALLATION.md') -Destination (Join-Path $sources 'docs\INSTALLATION.md')
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\DISTRIBUTION.md') -Destination (Join-Path $sources 'docs\DISTRIBUTION.md')
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\RELEASE-VALIDATION.md') -Destination (Join-Path $sources 'docs\RELEASE-VALIDATION.md')
-foreach ($file in @('CMakeLists.txt','app.manifest','build.ps1','.clang-format','.gitignore','LICENSE','THIRD-PARTY-NOTICES.md','README.md','DEVELOPMENT.md','ARCHITECTURE.md','V0-README.md')) {
+foreach ($file in @('CMakeLists.txt','app.manifest','build.ps1','.clang-format','.gitignore','LICENSE','THIRD-PARTY-NOTICES.md','README.md','CHANGELOG.md','DEVELOPMENT.md','ARCHITECTURE.md','V0-README.md')) {
     Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination (Join-Path $sources $file)
 }
 Compress-Archive -Path (Join-Path $sources '*') -DestinationPath (Join-Path $releaseDir "Plume-$version-Source.zip") -Force

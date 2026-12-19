@@ -6,7 +6,7 @@ Les MP4 compatibles sont lus directement. Les autres vidéos sont préparées en
 
 Cette V0 utilise le FFmpeg déjà installé sur cette machine (PATH ou installation WinGet Gyan). Pour l’import sur une autre machine, FFmpeg et une carte NVIDIA compatible sont nécessaires. **La lecture du MP4 préparé fonctionne sans FFmpeg ni runtime à installer** : C++ natif MSVC, runtime statique, bibliothèques Windows.
 
-**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. Ce choix s’applique à tous les écrans. **Retirer de cet écran** arrête sa vidéo. **Pause** suspend tous les écrans. La pause automatique sur batterie, verrouillage, veille et plein écran est active.
+**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. Ce choix s’applique à tous les écrans. **Retirer de cet écran** arrête sa vidéo. **Pause** suspend tous les écrans. La pause automatique sur batterie, verrouillage, veille, plein écran et fond entièrement caché par des fenêtres est active.
 
 Fermer l’interface laisse le fond d’écran fonctionner. Un clic sur l’icône de notification ou un nouveau lancement rouvre l’interface. **Quitter** arrête complètement l’application et l’éventuelle préparation GPU.
 

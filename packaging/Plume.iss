@@ -5,7 +5,7 @@
   #define PayloadDir SourceRoot + "\dist\release-payload"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #ifndef OutputDir
   #define OutputDir SourceRoot + "\dist\release"
@@ -32,7 +32,7 @@ InfoBeforeFile={#SourceRoot}\packaging\BEFORE-INSTALL.txt
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion={#AppVersion}.0
 VersionInfoDescription=Plume - Installation pour le compte utilisateur
 CloseApplications=yes
 RestartApplications=no

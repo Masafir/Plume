@@ -1,10 +1,10 @@
 # Plume — Installation et utilisation
 
-Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.0.0** est destinée à Windows 11 64 bits.
+Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.0.1** est destinée à Windows 11 64 bits.
 
 ## Installation recommandée
 
-1. Télécharger **Plume-1.0.0-Setup.exe** depuis la page officielle de publication.
+1. Télécharger **Plume-1.0.1-Setup.exe** depuis la page officielle de publication.
 2. Fermer une éventuelle version de Plume déjà ouverte, puis lancer le setup.
 3. Choisir les raccourcis et, si nécessaire, **Installer FFmpeg** pour préparer les vidéos. Cette option nécessite Internet et télécharge une application tierce via WinGet ; elle est facultative.
 4. Lancer **Plume** depuis le menu Démarrer.
@@ -32,7 +32,7 @@ Un MP4 H.264 progressif SDR, avec pixels carrés et sans images B, peut être lu
 
 La barre avance selon le travail réellement effectué. Elle indique le pourcentage, le temps écoulé et une estimation du temps restant. Elle reste à zéro pendant l’analyse initiale et n’affiche pas d’animation en boucle. Une vidéo longue ou à haute cadence peut prendre plusieurs minutes. La vidéo précédente continue pendant la préparation.
 
-**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer** arrête le fond de cet écran. **Pause** suspend les fonds. Le logiciel se met aussi en pause sur batterie, lors d’un plein écran sur l’écran concerné, du verrouillage et de la veille.
+**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer** arrête le fond de cet écran. **Pause** suspend les fonds. Le logiciel se met aussi en pause sur batterie, lors d’un plein écran sur l’écran concerné, quand des fenêtres cachent entièrement le fond, du verrouillage et de la veille.
 
 Fermer l’interface laisse les fonds actifs. L’icône de notification ou un nouveau lancement rouvre l’interface. Le menu **⋯** propose **Quitter**, qui arrête Plume et une éventuelle préparation en cours.
 
