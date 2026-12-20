@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(PlumeWallpaper VERSION 1.0.1 LANGUAGES CXX RC)
+project(PlumeWallpaper VERSION 1.1.0 LANGUAGES CXX RC)
 if(NOT WIN32 OR NOT MSVC)
   message(FATAL_ERROR "Windows et MSVC sont requis")
 endif()
@@ -18,6 +18,7 @@ set(PLUME_SOURCES
   src/ui/settings.cpp
   src/ui/screen_cards.cpp
   src/ui/gpu_import.cpp
+  src/ui/library.cpp
   "${CMAKE_CURRENT_BINARY_DIR}/generated/plume.rc"
   app.manifest
 )

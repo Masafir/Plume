@@ -11,6 +11,7 @@ struct Import {
     HANDLE process = nullptr, job = nullptr;
     std::wstring source, output, log, device;
     std::wstring progressFile;
+    UINT fps = 0; // cadence demandée au lancement ; 0 = cadence d'origine
     std::vector<Encoder> chain; // essayés dans l'ordre jusqu'au premier succès
     size_t step = 0;
     UINT64 started = GetTickCount64();

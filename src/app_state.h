@@ -33,9 +33,11 @@ struct SharedGpu {
     SharedGpu();
 };
 struct Screen {
-    std::wstring device;
+    std::wstring device; // Stable monitor identity: used for settings and State::monitorDevice.
+    std::wstring gdi;    // \\.\DISPLAYn: Windows may renumber it at any boot. Display and arguments only.
     RECT rect{};
     bool primary = false;
+    HMONITOR monitor = nullptr;
 };
 struct PreviewSurface {
     HWND window = nullptr;
@@ -81,11 +83,13 @@ struct State {
     bool boundedLowLatency = V0Build;
     bool uiSmokeTest = false;
     bool showSettings = false;
+    bool background = false; // started with the Windows session: no settings window
     std::wstring importTest;
     std::wstring importScreen;
     std::wstring forceEncoder; // tests : limite la préparation à un encodeur (« NVIDIA », « AMD », « Intel », « processeur »)
     Handle openSettingsRequest;
     std::wstring previousVideo, previousSource;
+    bool keepSaved = false; // saved video unreadable for now: do not erase it from the settings
     UINT64 nextAudit = 0;
     UINT64 nextDiagnostics = 0;
 };
@@ -109,8 +113,14 @@ LRESULT CALLBACK WindowProc(HWND, UINT, WPARAM, LPARAM);
 std::wstring ConfigPath();
 void Save(const Options&);
 void SaveScreens();
+void AdoptScreenKeys(const std::vector<Screen>& screens);
+std::wstring ReadSetting(const wchar_t* section, const std::wstring& key);
+void CreateUnicodeIni(const std::wstring& path);
+void RestoreScreens();
+void CheckDisplays();
 void ChooseScreen(const Screen&);
 void AutoStart(bool enable);
+void UpgradeAutoStart();
 int RunApplication(HINSTANCE instance);
 
 template <class F> void ForTargets(F fn) {

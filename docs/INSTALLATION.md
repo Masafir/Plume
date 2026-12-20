@@ -1,10 +1,10 @@
 # Plume — Installation et utilisation
 
-Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.0.1** est destinée à Windows 11 64 bits.
+Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.1.0** est destinée à Windows 11 64 bits.
 
 ## Installation recommandée
 
-1. Télécharger **Plume-1.0.1-Setup.exe** depuis la page officielle de publication.
+1. Télécharger **Plume-1.1.0-Setup.exe** depuis la page officielle de publication.
 2. Fermer une éventuelle version de Plume déjà ouverte, puis lancer le setup.
 3. Choisir les raccourcis et, si nécessaire, **Installer FFmpeg** pour préparer les vidéos. Cette option nécessite Internet et télécharge une application tierce via WinGet ; elle est facultative.
 4. Lancer **Plume** depuis le menu Démarrer.
@@ -31,6 +31,8 @@ Sur la carte d’un écran, cliquer sur **Choisir une vidéo**, ou glisser un fi
 Un MP4 H.264 progressif SDR, avec pixels carrés et sans images B, peut être lu directement. Les autres fichiers courants sont préparés à leur résolution d’origine, sur la carte graphique ou à défaut sur le processeur. Le choix **Préparation des vidéos** permet de limiter à 30 images/s ou de conserver la cadence d’origine. Une vidéo déjà compatible dont la cadence dépasse la limite choisie est également préparée.
 
 La barre avance selon le travail réellement effectué. Elle indique le pourcentage, le temps écoulé et une estimation du temps restant. Elle reste à zéro pendant l’analyse initiale et n’affiche pas d’animation en boucle. Une vidéo longue ou à haute cadence peut prendre plusieurs minutes. La vidéo précédente continue pendant la préparation.
+
+La section **Vidéos préparées** liste les vidéos déjà converties : cliquez sur l’écran voulu pour en appliquer une immédiatement. La corbeille supprime définitivement une copie inutilisée, sans toucher au fichier d’origine. **Échanger** inverse les vidéos de deux écrans.
 
 **Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer** arrête le fond de cet écran. **Pause** suspend les fonds. Le logiciel se met aussi en pause sur batterie, lors d’un plein écran sur l’écran concerné, quand des fenêtres cachent entièrement le fond, du verrouillage et de la veille.
 
@@ -64,7 +66,7 @@ Fermer Plume, puis lancer le nouveau setup. Les affectations et les copies sont 
 
 Désinstaller depuis **Paramètres Windows → Applications → Applications installées → Plume**. La désinstallation retire le programme, les raccourcis et l’éventuelle entrée de lancement automatique créée par le setup. Elle conserve les vidéos originales et les données utilisateur. FFmpeg, installé séparément, n’est pas retiré automatiquement.
 
-Les données se trouvent dans `%LOCALAPPDATA%\PlumeWallpaperV0` : `settings.ini`, le dossier `cache` et `session.log`. Le cache ne se nettoie pas automatiquement. Pour supprimer les copies et réglages après désinstallation, supprimer manuellement ce dossier ; ne pas le faire pendant que Plume fonctionne.
+Les données se trouvent dans `%LOCALAPPDATA%\PlumeWallpaperV0` : `settings.ini`, le dossier `cache` et `session.log`. Le cache ne se nettoie pas automatiquement : supprimez les copies inutiles depuis **Vidéos préparées**. Pour supprimer les copies et réglages après désinstallation, supprimer manuellement ce dossier ; ne pas le faire pendant que Plume fonctionne.
 
 ## Limites et dépannage
 

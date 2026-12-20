@@ -89,7 +89,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
             AppendMenuW(menu, MF_STRING | (application->manualPause ? MF_CHECKED : 0), 1, L"Pause manuelle");
             auto screens = Screens();
             for (size_t i = 0; i < screens.size(); ++i) {
-                std::wstring label = L"Choisir une vidéo pour " + screens[i].device +
+                std::wstring label = L"Choisir une vidéo pour l’écran " + std::to_wstring(i + 1) +
                                      (screens[i].primary ? L" (principal)" : L"");
                 AppendMenuW(menu, MF_STRING, 100 + i, label.c_str());
             }
@@ -161,6 +161,24 @@ void StartTarget(State& target) {
         state = &target;
         Playback();
     });
+}
+// Plume's windows are children of the desktop: Windows does not broadcast WM_DISPLAYCHANGE to them.
+void CheckDisplays() {
+    static std::vector<Screen> known = Screens();
+    auto current = Screens();
+    if (std::equal(known.begin(), known.end(), current.begin(), current.end(),
+                   [](const Screen& a, const Screen& b) {
+                       return a.device == b.device && a.gdi == b.gdi && a.primary == b.primary &&
+                              EqualRect(&a.rect, &b.rect);
+                   }))
+        return;
+    ForTargets(AttachDesktop);
+    RestoreScreens();
+    ForTargets(UpdatePause);
+    known = std::move(current);
+    Log(L"Configuration des écrans modifiée : fonds replacés");
+    if constexpr (V0Build)
+        RefreshSettings(true);
 }
 void Tick() {
     State* previous = state;
@@ -249,6 +267,7 @@ void Tick() {
         repair(*application);
         for (auto& target : application->children)
             repair(*target);
+        CheckDisplays();
         ForTargets(UpdatePause);
     } catch (...) {
         state = application; /* Explorer may still be restarting: retry next timer tick. */

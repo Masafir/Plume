@@ -1,6 +1,19 @@
 #include "app_state.h"
 #include "ui/settings.h"
 
+// The interface path names the physical monitor and its connector, unlike \\.\DISPLAYn.
+static std::wstring MonitorIdentity(const wchar_t* gdi) {
+    std::wstring first;
+    DISPLAY_DEVICEW monitor{};
+    monitor.cb = sizeof(monitor);
+    for (DWORD i = 0; EnumDisplayDevicesW(gdi, i, &monitor, EDD_GET_DEVICE_INTERFACE_NAME); ++i) {
+        if (*monitor.DeviceID && (monitor.StateFlags & DISPLAY_DEVICE_ACTIVE))
+            return monitor.DeviceID;
+        if (first.empty())
+            first = monitor.DeviceID;
+    }
+    return first.empty() ? gdi : first; // Remote or virtual displays may have no identity.
+}
 std::vector<Screen> Screens() {
     std::vector<Screen> result;
     EnumDisplayMonitors(
@@ -10,12 +23,17 @@ std::vector<Screen> Screens() {
             info.cbSize = sizeof(info);
             if (GetMonitorInfoW(monitor, &info))
                 reinterpret_cast<std::vector<Screen>*>(data)->push_back(
-                    {info.szDevice, info.rcMonitor, (info.dwFlags & MONITORINFOF_PRIMARY) != 0});
+                    {MonitorIdentity(info.szDevice), info.szDevice, info.rcMonitor,
+                     (info.dwFlags & MONITORINFOF_PRIMARY) != 0, monitor});
             return TRUE;
         },
         reinterpret_cast<LPARAM>(&result));
-    std::sort(result.begin(), result.end(),
-              [](const Screen& a, const Screen& b) { return a.device < b.device; });
+    // Primary first, then left to right: "Écran 1" stays the same screen after a renumbering.
+    std::sort(result.begin(), result.end(), [](const Screen& a, const Screen& b) {
+        if (a.primary != b.primary)
+            return a.primary;
+        return a.rect.left != b.rect.left ? a.rect.left < b.rect.left : a.rect.top < b.rect.top;
+    });
     return result;
 }
 BOOL CALLBACK FindWorker(HWND top, LPARAM output) {
@@ -107,10 +125,11 @@ bool Fullscreen() {
     if (state->monitorDevice.empty() && !state->options.span && !(m.dwFlags & MONITORINFOF_PRIMARY))
         return false;
     if (!state->monitorDevice.empty()) {
-        MONITORINFOEXW monitor{};
-        monitor.cbSize = sizeof(monitor);
-        if (!GetMonitorInfoW(MonitorFromWindow(foreground, MONITOR_DEFAULTTONEAREST), &monitor) ||
-            state->monitorDevice != monitor.szDevice)
+        HMONITOR under = MonitorFromWindow(foreground, MONITOR_DEFAULTTONEAREST);
+        auto screens = Screens();
+        if (std::none_of(screens.begin(), screens.end(), [&](const Screen& s) {
+                return s.monitor == under && s.device == state->monitorDevice;
+            }))
             return false;
     }
     return r.left <= m.rcMonitor.left + 1 && r.top <= m.rcMonitor.top + 1 &&

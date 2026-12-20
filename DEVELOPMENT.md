@@ -20,6 +20,7 @@ Le projet est du C++20 natif : Win32, Media Foundation et D3D11. Les deux exécu
 | Fenêtre de réglages, commandes et affectation d’une vidéo | `src/ui/settings.cpp` |
 | Cartes d’écrans, dessin, mise en page et barre de progression | `src/ui/screen_cards.cpp` |
 | Import CUDA/NVENC, processus, progression et annulation | `src/ui/gpu_import.cpp` |
+| Vidéos préparées : index du cache, réutilisation, vignettes | `src/ui/library.cpp` |
 | Contrat public de l’interface | `src/ui/settings.h` |
 | État interne et IDs nommés des contrôles Win32 | `src/ui/settings_state.h` |
 | Icône PNG/ICO et prompt de génération | `assets/`, `src/resources/` |

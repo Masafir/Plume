@@ -7,6 +7,8 @@ void SaveScreens() {
         !WritePrivateProfileStringW(L"screens", nullptr, nullptr, ini.c_str()))
         throw Failure{E_FAIL, L"Sauvegarde écrans"};
     auto write = [&](State& target) {
+        if (target.keepSaved && target.options.video.empty())
+            return;
         if constexpr (V0Build)
             if (!target.monitorDevice.empty())
                 WritePrivateProfileStringW(L"sources", target.monitorDevice.c_str(),
@@ -20,6 +22,81 @@ void SaveScreens() {
     for (auto& child : application->children)
         write(*child);
     Save(application->options);
+}
+static bool HasSetting(const wchar_t* section, const std::wstring& key) {
+    wchar_t value[16]{};
+    GetPrivateProfileStringW(section, key.c_str(), L"<unset>", value, 16, application->options.ini.c_str());
+    return wcscmp(value, L"<unset>") != 0;
+}
+std::wstring ReadSetting(const wchar_t* section, const std::wstring& key) {
+    std::vector<wchar_t> value(32768);
+    GetPrivateProfileStringW(section, key.c_str(), L"", value.data(), DWORD(value.size()),
+                             application->options.ini.c_str());
+    return value.data();
+}
+// Attach saved videos to the stable monitor identity. Older versions used \\.\DISPLAYn as key;
+// a monitor moved to another connector keeps its video when its model leaves no doubt.
+void AdoptScreenKeys(const std::vector<Screen>& screens) {
+    const auto& ini = application->options.ini;
+    auto connected = [&](const std::wstring& key) {
+        return std::any_of(screens.begin(), screens.end(), [&](const Screen& s) { return s.device == key; });
+    };
+    auto model = [](const std::wstring& id) { // "\\?\DISPLAY#CND4DA2#"
+        auto start = id.find(L'#');
+        auto end = start == std::wstring::npos ? start : id.find(L'#', start + 1);
+        return end == std::wstring::npos ? std::wstring() : id.substr(0, end + 1);
+    };
+    for (const auto& screen : screens) {
+        if (HasSetting(L"screens", screen.device))
+            continue;
+        std::wstring old;
+        if (HasSetting(L"screens", screen.gdi))
+            old = screen.gdi;
+        else if (auto wanted = model(screen.device); !wanted.empty()) {
+            std::vector<wchar_t> keys(32768);
+            GetPrivateProfileStringW(L"screens", nullptr, L"", keys.data(), DWORD(keys.size()), ini.c_str());
+            int matches = 0;
+            for (const wchar_t* key = keys.data(); *key; key += wcslen(key) + 1)
+                if (_wcsnicmp(key, wanted.c_str(), wanted.size()) == 0 && !connected(key)) {
+                    old = key;
+                    ++matches;
+                }
+            if (matches != 1)
+                continue;
+        }
+        if (old.empty())
+            continue;
+        for (const wchar_t* section : {L"screens", L"sources"}) {
+            auto value = ReadSetting(section, old);
+            if (WritePrivateProfileStringW(section, screen.device.c_str(), value.c_str(), ini.c_str()))
+                WritePrivateProfileStringW(section, old.c_str(), nullptr, ini.c_str());
+        }
+    }
+}
+// A screen switched on after Plume gets its saved video back.
+void RestoreScreens() {
+    auto screens = Screens();
+    AdoptScreenKeys(screens);
+    for (const auto& screen : screens) {
+        bool known = application->monitorDevice.empty() || application->monitorDevice == screen.device;
+        for (auto& child : application->children)
+            known = known || child->monitorDevice == screen.device;
+        if (known)
+            continue;
+        auto video = ReadSetting(L"screens", screen.device);
+        if (video.empty() || GetFileAttributesW(video.c_str()) == INVALID_FILE_ATTRIBUTES)
+            continue;
+        auto child = std::make_unique<State>();
+        child->root = application;
+        child->options = application->options;
+        child->options.span = false;
+        child->options.video = video;
+        child->options.source = ReadSetting(L"sources", screen.device);
+        child->monitorDevice = screen.device;
+        CreateTargetWindow(*child);
+        application->children.push_back(std::move(child));
+        StartTarget(*application->children.back());
+    }
 }
 void ChooseScreen(const Screen& screen) {
     if constexpr (V0Build) {
@@ -79,6 +156,11 @@ std::wstring ConfigPath() {
     if (!CreateDirectoryW(dir.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS)
         throw Failure{HRESULT_FROM_WIN32(GetLastError()), L"Créer dossier configuration"};
     std::wstring path = dir + L"\\settings.ini";
+    CreateUnicodeIni(path);
+    return path;
+}
+// Without a UTF-16 header, WritePrivateProfileString would lose characters outside the ANSI code page.
+void CreateUnicodeIni(const std::wstring& path) {
     HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW,
                               FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file != INVALID_HANDLE_VALUE) {
@@ -87,7 +169,6 @@ std::wstring ConfigPath() {
         WriteFile(file, &bom, sizeof(bom), &written, nullptr);
         CloseHandle(file);
     }
-    return path;
 }
 void Save(const Options& o) {
     if constexpr (V0Build)
@@ -100,6 +181,17 @@ void Save(const Options& o) {
         !WritePrivateProfileStringW(L"wallpaper", L"compat", o.compat ? L"1" : L"0", o.ini.c_str()))
         throw Failure{HRESULT_FROM_WIN32(GetLastError()), L"Sauvegarder INI"};
 }
+// Before 1.1.0 the Run entry had no argument, so the settings window opened at every sign-in.
+// Only an entry that starts this very executable is rewritten; a disabled autostart stays disabled.
+void UpgradeAutoStart() {
+    wchar_t path[32768]{}, value[32768]{};
+    DWORD bytes = sizeof(value);
+    GetModuleFileNameW(nullptr, path, 32768);
+    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", L"PlumeWallpaperV0",
+                     RRF_RT_REG_SZ, nullptr, value, &bytes) == ERROR_SUCCESS &&
+        _wcsicmp(value, (L"\"" + std::wstring(path) + L"\"").c_str()) == 0)
+        AutoStart(true);
+}
 void AutoStart(bool enable) {
     HKEY key = nullptr;
     LSTATUS status = RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",
@@ -109,7 +201,7 @@ void AutoStart(bool enable) {
     if (enable) {
         wchar_t path[32768]{};
         GetModuleFileNameW(nullptr, path, 32768);
-        std::wstring command = L"\"" + std::wstring(path) + L"\"";
+        std::wstring command = L"\"" + std::wstring(path) + (V0Build ? L"\" --background" : L"\"");
         status = RegSetValueExW(key, V0Build ? L"PlumeWallpaperV0" : L"PlumeWallpaper", 0, REG_SZ,
                                 reinterpret_cast<const BYTE*>(command.c_str()),
                                 DWORD((command.size() + 1) * sizeof(wchar_t)));

@@ -1,5 +1,7 @@
 #include "settings_state.h"
+#include "library.h"
 #include <filesystem>
+#include <map>
 
 // Dessin de la fenêtre de réglages : Direct2D et DirectWrite, comme Nid, Mue et Encre.
 // Les ressources graphiques n'existent que tant que la fenêtre est ouverte : fermée, Plume
@@ -20,6 +22,16 @@ ComPtr<IDWriteFactory> write;
 ComPtr<IDWriteTextFormat> titleFormat, bodyFormat, bodyBold, captionFormat, iconFormat;
 
 constexpr float Pad = 24, Gap = 16, HeaderH = 84, CardHead = 58, CardFoot = 92, FooterH = 150;
+constexpr float LibraryHead = 62, TileGap = 12, TileFoot = 64;
+
+// Bibliothèque : une ligne de vidéos déjà préparées, paginée.
+float libraryTop = 0, tileW = 0, thumbH = 0;
+int tilesPerPage = 1, libraryPage = 0;
+std::map<std::wstring, ComPtr<ID2D1Bitmap>> thumbnailBitmaps;
+
+int LibraryPages() {
+    return std::max(1, (int(prepared.size()) + tilesPerPage - 1) / tilesPerPage);
+}
 
 D2D1_COLOR_F Hex(UINT32 rgb, float a = 1.f) {
     return D2D1::ColorF(((rgb >> 16) & 255) / 255.f, ((rgb >> 8) & 255) / 255.f, (rgb & 255) / 255.f, a);
@@ -148,6 +160,85 @@ void CreateGraphics() {
         target->CreateSolidColorBrush(theme.ink, &brush);
     }
 }
+void Thumbnail(const std::wstring& path, const D2D1_RECT_F& r) {
+    auto& bitmap = thumbnailBitmaps[path];
+    if (!bitmap) {
+        Pixels pixels;
+        if (GetThumbnail(path, pixels))
+            target->CreateBitmap(D2D1::SizeU(pixels.width, pixels.height), pixels.data.data(), pixels.width * 4,
+                                 D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,
+                                                                          D2D1_ALPHA_MODE_IGNORE)),
+                                 &bitmap);
+    }
+    Fill(r, 6, theme.previewBg);
+    if (!bitmap)
+        return;
+    // Recadrée au centre, sans déformation.
+    auto size = bitmap->GetSize();
+    float w = r.right - r.left, h = r.bottom - r.top, scale = std::max(w / size.width, h / size.height);
+    float cw = w / scale, ch = h / scale;
+    auto from = Rect((size.width - cw) / 2, (size.height - ch) / 2, (size.width + cw) / 2, (size.height + ch) / 2);
+    target->DrawBitmap(bitmap.Get(), r, 1.f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR, from);
+}
+void PaintLibrary(float width) {
+    if (prepared.empty())
+        return;
+    libraryPage = std::clamp(libraryPage, 0, LibraryPages() - 1);
+    float top = libraryTop;
+    Text(L"Vidéos préparées", bodyBold.Get(), Rect(Pad, top, width - Pad, top + 28), theme.ink);
+    float tx = Pad + TextWidth(L"Vidéos préparées", bodyBold.Get()) + 10;
+    Text(std::to_wstring(prepared.size()) + L" · choisissez l’écran, le changement est immédiat",
+         captionFormat.Get(), Rect(tx, top, width - Pad - 130, top + 28), theme.muted);
+    if (LibraryPages() > 1) {
+        float right = width - Pad;
+        Button(Rect(right - 32, top, right, top + 28), L"", Action::LibraryPage, 1, false,
+               libraryPage + 1 < LibraryPages(), L"\xE76C");
+        Text(std::to_wstring(libraryPage + 1) + L" / " + std::to_wstring(LibraryPages()), captionFormat.Get(),
+             Rect(right - 84, top, right - 32, top + 28), theme.muted, DWRITE_TEXT_ALIGNMENT_CENTER);
+        Button(Rect(right - 116, top, right - 84, top + 28), L"", Action::LibraryPage, -1, false, libraryPage > 0,
+               L"\xE76B");
+    }
+    int first = libraryPage * tilesPerPage;
+    for (int i = first; i < std::min(first + tilesPerPage, int(prepared.size())); ++i) {
+        const auto& item = prepared[size_t(i)];
+        float x = Pad + float(i - first) * (tileW + TileGap), y = top + 36;
+        auto tile = Rect(x, y, x + tileW, y + 8 + thumbH + TileFoot);
+        Fill(tile, 10, theme.surface);
+        Stroke(tile, 10, theme.border);
+        if (thumbH > 0)
+            Thumbnail(item.path, Rect(x + 8, y + 8, x + tileW - 8, y + 8 + thumbH));
+        // Deux préparations d'une même vidéo ne diffèrent que par leur cadence : on la précise alors.
+        bool twins = !item.source.empty() &&
+                     std::count_if(prepared.begin(), prepared.end(),
+                                   [&](const Prepared& p) { return p.source == item.source; }) > 1;
+        float ny = y + 8 + thumbH + 4;
+        Text((twins ? (item.fps ? L"30 i/s · " : L"Origine · ") : L"") + item.Name(), captionFormat.Get(),
+             Rect(x + 10, ny, x + tileW - 34, ny + 20), theme.ink);
+        auto bin = Rect(x + tileW - 30, ny - 1, x + tileW - 8, ny + 21);
+        hits.push_back({bin, Action::DeletePrepared, i, !importing});
+        bool hot = !importing && IsHovered(Action::DeletePrepared, i);
+        if (hot)
+            Fill(bin, 5, theme.hover);
+        Text(L"\xE74D", iconFormat.Get(), bin, hot ? theme.ink : importing ? theme.faint : theme.muted,
+             DWRITE_TEXT_ALIGNMENT_CENTER);
+        int count = int(std::min<size_t>(displays.size(), MaxScreens));
+        float bw = (tileW - 16 - float(count - 1) * 6) / float(std::max(1, count)), by = ny + 24;
+        for (int s = 0; s < count; ++s) {
+            float bx = x + 8 + float(s) * (bw + 6);
+            auto r = Rect(bx, by, bx + bw, by + 28);
+            bool on = item.On(displays[size_t(s)].device), enabled = !importing;
+            int index = i * MaxScreens + s;
+            hits.push_back({r, Action::UsePrepared, index, enabled && !on});
+            Fill(r, 7,
+                 on ? theme.accent : enabled && IsHovered(Action::UsePrepared, index) ? theme.hover : theme.surface);
+            if (!on)
+                Stroke(r, 7, theme.border);
+            std::wstring number = std::to_wstring(s + 1);
+            Text(count <= 2 ? L"Écran " + number : number, captionFormat.Get(), r,
+                 on ? theme.accentInk : enabled ? theme.ink : theme.faint, DWRITE_TEXT_ALIGNMENT_CENTER);
+        }
+    }
+}
 float Dip(int px) {
     return px * 96.f / float(dpi);
 }
@@ -155,6 +246,14 @@ int Px(float dip) {
     return int(std::lround(dip * float(dpi) / 96.f));
 }
 } // namespace
+
+void TurnLibraryPage(int step) {
+    int page = std::clamp(libraryPage + step, 0, LibraryPages() - 1);
+    if (page != libraryPage && panel) {
+        libraryPage = page;
+        InvalidateRect(panel, nullptr, FALSE);
+    }
+}
 
 void ApplyTheme() {
     dark = SystemDark();
@@ -175,6 +274,7 @@ void ApplyTheme() {
 }
 
 void DiscardGraphics() {
+    thumbnailBitmaps.clear();
     brush.Reset();
     target.Reset();
     titleFormat.Reset();
@@ -278,6 +378,20 @@ void BuildCards() {
     int rows = (count + columns - 1) / columns;
     float width = Pad * 2 + columns * cardW + (columns - 1) * Gap;
     float height = HeaderH + rows * cardH + (rows - 1) * Gap + FooterH;
+    if (!prepared.empty()) {
+        float content = width - Pad * 2;
+        tilesPerPage = std::max(1, int((content + TileGap) / (170 + TileGap)));
+        tileW = (content - float(tilesPerPage - 1) * TileGap) / float(tilesPerPage);
+        thumbH = std::round((tileW - 16) * 9 / 16);
+        libraryTop = height - FooterH + 18;
+        // Sur un petit écran, la liste perd ses vignettes plutôt que de déborder.
+        MONITORINFO mi{sizeof(mi)};
+        GetMonitorInfoW(MonitorFromWindow(panel, MONITOR_DEFAULTTOPRIMARY), &mi);
+        float room = Dip(mi.rcWork.bottom - mi.rcWork.top) - 40;
+        if (height + LibraryHead + 8 + thumbH + TileFoot > room)
+            thumbH = 0;
+        height += LibraryHead + 8 + thumbH + TileFoot;
+    }
     RECT client{0, 0, Px(width), Px(height)};
     AdjustWindowRectExForDpi(&client, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE, 0, dpi);
     SetWindowPos(panel, nullptr, 0, 0, client.right - client.left, client.bottom - client.top,
@@ -325,7 +439,7 @@ void PaintPanel() {
         return;
     }
     hits.clear();
-    hits.reserve(32);
+    hits.reserve(64);
     target->BeginDraw();
     target->SetTransform(D2D1::Matrix3x2F::Identity());
     target->Clear(theme.bg);
@@ -344,6 +458,14 @@ void PaintPanel() {
     float pw = TextWidth(pauseLabel, bodyBold.Get()) + 58;
     Button(Rect(right - 48 - pw, 22, right - 48, 58), pauseLabel, Action::Pause, 0, false, true,
            paused ? L"\xE768" : L"\xE769");
+    if (displays.size() > 1) {
+        bool any = std::any_of(displays.begin(), displays.end(), [](const Screen& s) {
+            auto t = Target(s.device);
+            return t && !t->options.video.empty();
+        });
+        float sw = TextWidth(L"Échanger", bodyBold.Get()) + 58, end = right - 56 - pw;
+        Button(Rect(end - sw, 22, end, 58), L"Échanger", Action::Swap, 0, false, any && !importing, L"\xE8AB");
+    }
 
     // Cartes des écrans
     for (size_t i = 0; i < cards.size() && i < displays.size(); ++i) {
@@ -418,6 +540,8 @@ void PaintPanel() {
         }
     }
 
+    PaintLibrary(width);
+
     // Réglages communs et message
     float fy = height - FooterH + 18;
     brush->SetColor(theme.border);
@@ -431,6 +555,7 @@ void PaintPanel() {
 
     HRESULT hr = target->EndDraw();
     if (hr == D2DERR_RECREATE_TARGET) {
+        thumbnailBitmaps.clear();
         brush.Reset();
         target.Reset();
         InvalidateRect(panel, nullptr, FALSE);

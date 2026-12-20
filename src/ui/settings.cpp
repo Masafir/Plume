@@ -1,6 +1,7 @@
 #include "settings_state.h"
 #include "../video/bounded_mp4.h"
 #include "version.h"
+#include "library.h"
 
 namespace v0 {
 HWND panel = nullptr;
@@ -23,8 +24,8 @@ void Stop(State& t) {
         t.playback.join();
     t.stop = false;
 }
-void Assign(const std::wstring& device, const std::wstring& video, const std::wstring& source) {
-    BoundedMp4 validate(video, 4);
+namespace {
+State& EnsureTarget(const std::wstring& device) {
     State* t = Target(device);
     if (!t) {
         auto child = std::make_unique<State>();
@@ -37,18 +38,39 @@ void Assign(const std::wstring& device, const std::wstring& video, const std::ws
         application->children.push_back(std::move(child));
         CreateTargetWindow(*t);
     }
-    Stop(*t);
-    t->previousVideo = t->options.video;
-    t->previousSource = t->options.source;
-    t->options.video = video;
-    t->options.source = source;
+    return *t;
+}
+void Play(State& t, const std::wstring& video, const std::wstring& source) {
+    Stop(t);
+    t.keepSaved = false;
+    t.previousVideo = t.options.video;
+    t.previousSource = t.options.source;
+    t.options.video = video;
+    t.options.source = source;
     State* prior = state;
-    state = t;
-    AttachDesktop();
+    state = &t;
+    AttachDesktop(); // Affiche la fenêtre, ou la cache s'il n'y a plus de vidéo.
     state = prior;
-    StartTarget(*t);
+    StartTarget(t);
+}
+} // namespace
+void Assign(const std::wstring& device, const std::wstring& video, const std::wstring& source) {
+    BoundedMp4 validate(video, 4);
+    Play(EnsureTarget(device), video, source);
     SaveScreens();
     RefreshSettings();
+}
+void SwapScreens(size_t first, size_t second) {
+    if (importing || first >= displays.size() || second >= displays.size() || first == second)
+        return;
+    State &a = EnsureTarget(displays[first].device), &b = EnsureTarget(displays[second].device);
+    Options before = a.options;
+    Play(a, b.options.video, b.options.source);
+    Play(b, before.video, before.source);
+    SaveScreens();
+    message = L"Vidéos des écrans " + std::to_wstring(first + 1) + L" et " + std::to_wstring(second + 1) +
+              L" échangées.";
+    RefreshSettings(true); // Aperçus recréés : un écran sans vidéo ne garde pas la dernière image de l'autre.
 }
 void Error(Failure f) {
     wchar_t text[600]{};
@@ -66,10 +88,69 @@ void RemoveVideo(size_t i) {
         t->options.video.clear();
         t->options.source.clear();
         t->previousVideo.clear();
+        t->keepSaved = false;
         ShowWindow(t->window, SW_HIDE);
         SaveScreens();
+        RefreshSettings(true); // Aperçu recréé : il ne garde pas la dernière image.
         message = L"Vidéo retirée de l’écran " + std::to_wstring(i + 1) + L".";
     }
+}
+// Deux écrans : échange direct. Au-delà, on choisit la paire.
+void ChooseSwap() {
+    if (displays.size() == 2) {
+        SwapScreens(0, 1);
+        return;
+    }
+    HMENU menu = CreatePopupMenu();
+    std::vector<std::pair<size_t, size_t>> pairs;
+    for (size_t i = 0; i < displays.size(); ++i)
+        for (size_t j = i + 1; j < displays.size(); ++j) {
+            pairs.emplace_back(i, j);
+            AppendMenuW(menu, MF_STRING, pairs.size(),
+                        (L"Écran " + std::to_wstring(i + 1) + L" ⇄ écran " + std::to_wstring(j + 1)).c_str());
+        }
+    POINT p{};
+    GetCursorPos(&p);
+    size_t chosen = size_t(
+        TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTALIGN | TPM_TOPALIGN, p.x, p.y, 0, panel, nullptr));
+    DestroyMenu(menu);
+    if (chosen && chosen <= pairs.size())
+        SwapScreens(pairs[chosen - 1].first, pairs[chosen - 1].second);
+}
+void UsePrepared(size_t item, size_t screen) {
+    if (importing || item >= prepared.size() || screen >= displays.size())
+        return;
+    auto chosen = prepared[item];
+    if (chosen.On(displays[screen].device))
+        return;
+    Assign(displays[screen].device, chosen.path, chosen.source);
+    message = L"« " + chosen.Name() + L" » appliquée à l’écran " + std::to_wstring(screen + 1) + L".";
+}
+void RemovePrepared(size_t i) {
+    if (importing || i >= prepared.size())
+        return;
+    auto item = prepared[i];
+    if (item.InUse()) {
+        message = L"« " + item.Name() + L" » est utilisée par un écran : mettez-y une autre vidéo avant de la supprimer.";
+        return;
+    }
+    bool original = !item.source.empty() && GetFileAttributesW(item.source.c_str()) != INVALID_FILE_ATTRIBUTES;
+    std::wstring text = L"Supprimer définitivement la copie préparée de « " + item.Name() + L" » ?\n\n" +
+                        (original ? L"Le fichier d’origine est conservé : vous pourrez la préparer à nouveau."
+                                  : L"Attention : le fichier d’origine est introuvable. Vous ne pourrez pas la préparer "
+                                    L"à nouveau.");
+    if (MessageBoxW(panel, text.c_str(), L"Plume", MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2) != IDYES ||
+        item.InUse())
+        return;
+    UINT64 freed = 0;
+    try {
+        freed = DeletePrepared(item);
+    } catch (Failure) {
+        RefreshLibrary();
+        throw;
+    }
+    RefreshLibrary();
+    message = L"« " + item.Name() + L" » supprimée : " + std::to_wstring((freed + 524288) / 1048576) + L" Mo libérés.";
 }
 void ShowMoreMenu() {
     HMENU menu = CreatePopupMenu();
@@ -118,6 +199,18 @@ void Run(const Hit& h) {
         SaveScreens();
         break;
     }
+    case Action::Swap:
+        ChooseSwap();
+        break;
+    case Action::UsePrepared:
+        UsePrepared(size_t(h.index / MaxScreens), size_t(h.index % MaxScreens));
+        break;
+    case Action::DeletePrepared:
+        RemovePrepared(size_t(h.index));
+        break;
+    case Action::LibraryPage:
+        TurnLibraryPage(h.index);
+        break;
     case Action::ImportRate:
         application->options.importFps = h.index == 1 ? 30 : 0;
         Save(application->options);
@@ -173,6 +266,12 @@ LRESULT CALLBACK Proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
                 RefreshSettings();
             }
             return 0;
+        case WM_MOUSEWHEEL:
+            TurnLibraryPage(GET_WHEEL_DELTA_WPARAM(w) < 0 ? 1 : -1);
+            return 0;
+        case ThumbnailMessage:
+            InvalidateRect(hwnd, nullptr, FALSE);
+            return 0;
         case WM_KEYDOWN:
             if (w == VK_ESCAPE)
                 PostMessageW(hwnd, WM_CLOSE, 0, 0);
@@ -221,6 +320,7 @@ LRESULT CALLBACK Proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             hits.clear();
             hoverAction = Action::None;
             DiscardGraphics();
+            ReleaseThumbnails();
             panel = nullptr;
             return 0;
         }
@@ -267,6 +367,7 @@ void OpenSettings() {
                             CW_USEDEFAULT, CW_USEDEFAULT, 640, 480, nullptr, nullptr, wc.hInstance, nullptr);
     dpi = GetDpiForWindow(panel);
     ApplyTheme(); // barre de titre sombre si besoin, maintenant que la fenêtre existe
+    RefreshLibrary();
     RefreshSettings(true);
     // Centrée sur l'écran principal.
     RECT r{};
@@ -308,6 +409,8 @@ void TickSettings() {
 void HandleV0Error(State& target) {
     v0::Stop(target);
     auto failed = target.error;
+    // Sans choix précédent à rétablir, l'échec peut être passager (pilote pas encore prêt) : on n'oublie rien.
+    target.keepSaved = target.previousVideo.empty();
     target.options.video = std::move(target.previousVideo);
     target.options.source = std::move(target.previousSource);
     target.previousVideo.clear();

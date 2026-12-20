@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 — 20 décembre 2026
+
+### Corrigé
+- **Les fonds ne s’échangent plus entre les écrans.** Chaque vidéo est liée à l’identifiant du moniteur, et non plus au numéro `DISPLAYn` que Windows peut redistribuer. Les réglages existants sont repris au premier lancement.
+- **Une vidéo déjà préparée n’est plus convertie à nouveau** : la copie existante est réutilisée si le fichier d’origine et la cadence choisie n’ont pas changé, même s’il a été renommé ou déplacé.
+- **Une vidéo momentanément illisible garde sa place** : un disque absent ou un pilote pas encore prêt au démarrage n’efface plus l’affectation de l’écran.
+- La fenêtre de Plume ne s’ouvre plus à chaque ouverture de session ; elle reste accessible depuis l’icône de notification.
+- L’aperçu d’un écran se vide bien après « Retirer ».
+- Un écran allumé ou rebranché après le lancement de Plume retrouve sa vidéo.
+
+### Ajouté
+- **Vidéos préparées** : la liste des vidéos du cache, avec vignettes. Un clic sur « Écran 1 » ou « Écran 2 » applique la vidéo sans conversion ; la corbeille supprime une copie devenue inutile, après confirmation.
+- **Échanger** : inverse les vidéos de deux écrans.
+
 ## 1.0.1 — 19 décembre 2026
 
 ### Corrigé

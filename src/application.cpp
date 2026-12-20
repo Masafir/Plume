@@ -53,7 +53,7 @@ int RunApplication(HINSTANCE instance) {
             if (wcscmp(argv[i], L"--list-screens") == 0) {
                 std::wstring text;
                 for (const auto& screen : Screens())
-                    text += screen.device + L" : " + std::to_wstring(screen.rect.right - screen.rect.left) +
+                    text += screen.gdi + L" : " + std::to_wstring(screen.rect.right - screen.rect.left) +
                             L" × " + std::to_wstring(screen.rect.bottom - screen.rect.top) +
                             (screen.primary ? L" (principal)" : L"") + L"\n";
                 MessageBoxW(nullptr, text.c_str(), L"Plume — écrans actifs", MB_OK);
@@ -135,6 +135,8 @@ int RunApplication(HINSTANCE instance) {
         if constexpr (V0Build)
             app.options.importFps =
                 GetPrivateProfileIntW(L"wallpaper", L"importFps", 30, app.options.ini.c_str()) ? 30 : 0;
+        CheckDisplays(); // Remembers the current layout; later calls react to changes.
+        AdoptScreenKeys(Screens());
         for (const auto& screen : Screens()) {
             GetPrivateProfileStringW(L"screens", screen.device.c_str(), L"", saved, 32768,
                                      app.options.ini.c_str());
@@ -167,8 +169,10 @@ int RunApplication(HINSTANCE instance) {
                     name = L"\\\\.\\" + name;
                 bool exists = false;
                 for (const auto& screen : Screens())
-                    if (screen.device == name)
+                    if (!exists && screen.gdi == name) {
+                        name = screen.device;
                         exists = true;
+                    }
                 if (!exists)
                     throw Failure{E_INVALIDARG, L"Écran inactif/inconnu ; --list-screens"};
                 for (const auto& item : assignments)
@@ -213,6 +217,8 @@ int RunApplication(HINSTANCE instance) {
                 app.boundedLowLatency = true;
             else if (arg == L"--ui-smoke-test")
                 app.uiSmokeTest = true;
+            else if (arg == L"--background")
+                app.background = true;
             else if (arg == L"--show-settings")
                 app.showSettings = true;
             else if (arg == L"--import-test") {
@@ -317,9 +323,10 @@ int RunApplication(HINSTANCE instance) {
             DWORD attrs = GetFileAttributesW(absolute);
             if (attrs == INVALID_FILE_ATTRIBUTES || (attrs & FILE_ATTRIBUTE_DIRECTORY)) {
                 if constexpr (V0Build) {
-                    if (!app.testMode)
+                    if (!app.testMode) {
                         app.options.video.clear();
-                    else
+                        app.keepSaved = true;
+                    } else
                         throw Failure{HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND),
                                       L"Fichier vidéo local introuvable"};
                 } else
@@ -370,11 +377,15 @@ int RunApplication(HINSTANCE instance) {
         SaveScreens();
         if (autostart == 1)
             AutoStart(true);
+        else if constexpr (V0Build) {
+            if (!app.testMode)
+                UpgradeAutoStart();
+        }
         StartTarget(app);
         for (auto& target : app.children)
             StartTarget(*target);
         if constexpr (V0Build)
-            if (!app.testMode || app.uiSmokeTest || app.showSettings)
+            if ((!app.testMode && !app.background) || app.uiSmokeTest || app.showSettings)
                 OpenSettings();
         if constexpr (V0Build)
             if (!app.importTest.empty()) {
@@ -383,8 +394,10 @@ int RunApplication(HINSTANCE instance) {
                 try {
                     bool active = app.importScreen.empty();
                     for (const auto& screen : Screens())
-                        if (screen.device == app.importScreen)
+                        if (!active && screen.gdi == app.importScreen) {
+                            app.importScreen = screen.device;
                             active = true;
+                        }
                     Check(active ? S_OK : E_INVALIDARG, L"Écran de préparation inactif");
                     PrepareScreen(app.importTest,
                                   app.importScreen.empty() ? app.monitorDevice : app.importScreen);

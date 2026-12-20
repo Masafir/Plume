@@ -5,7 +5,7 @@
   #define PayloadDir SourceRoot + "\dist\release-payload"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef OutputDir
   #define OutputDir SourceRoot + "\dist\release"
@@ -64,7 +64,7 @@ Name: "{userprograms}\Plume"; Filename: "{app}\Plume.exe"; Check: not WizardNoIc
 Name: "{userdesktop}\Plume"; Filename: "{app}\Plume.exe"; Tasks: desktopicon; Check: not WizardNoIcons
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "PlumeWallpaperV0"; ValueData: """{app}\Plume.exe"""; Tasks: autostart; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "PlumeWallpaperV0"; ValueData: """{app}\Plume.exe"" --background"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\Plume.exe"; Description: "Lancer Plume"; Flags: nowait postinstall skipifsilent

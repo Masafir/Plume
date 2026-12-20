@@ -1,5 +1,6 @@
 #include "settings_state.h"
 #include "../video/bounded_mp4.h"
+#include "library.h"
 #include <filesystem>
 
 namespace v0 {
@@ -191,7 +192,7 @@ void Launch(Import& work, const std::wstring& exe) {
                            Quote(work.progressFile) + L" -n -protocol_whitelist file,pipe " + encoder.decode +
                            L" -i " + Quote(work.source) + L" -map 0:v:0 -an " + encoder.encode +
                            L" -movflags +faststart ";
-    if (application->options.importFps)
+    if (work.fps)
         command += L"-r 30 -fps_mode cfr ";
     command += Quote(work.output);
     // Restrict inheritance to the redirected streams, even if another component owns
@@ -268,10 +269,19 @@ void ImportVideo(const std::wstring& source, const std::wstring& device) {
         RefreshSettings();
         return;
     }
+    if (auto ready = FindPrepared(source, application->options.importFps); !ready.empty()) {
+        Assign(device, ready, source);
+        RegisterPrepared(ready, source, application->options.importFps); // L'original a pu être déplacé.
+        message = L"Vidéo déjà préparée : appliquée sans nouvelle conversion.";
+        Log(L"Préparation existante réutilisée");
+        RefreshLibrary();
+        return;
+    }
     auto exe = Ffmpeg();
     auto work = std::make_unique<Import>();
     work->source = source;
     work->device = device;
+    work->fps = application->options.importFps;
     work->chain = EncoderChain();
     // Tests : --encoder nvidia|amd|intel|cpu essaie cet encodeur, même sans la carte correspondante,
     // puis le processeur en dernier recours, comme en usage normal.
@@ -282,7 +292,11 @@ void ImportVideo(const std::wstring& source, const std::wstring& device) {
     }
     auto cache = std::filesystem::path(application->options.ini).parent_path() / L"cache";
     std::filesystem::create_directories(cache);
-    work->output = (cache / (L"video-" + std::to_wstring(GetTickCount64()) + L".mp4")).wstring();
+    // Date absolue : le temps depuis le démarrage du PC pourrait redonner le nom d'un fichier existant.
+    FILETIME now{};
+    GetSystemTimeAsFileTime(&now);
+    UINT64 stamp = (UINT64(now.dwHighDateTime) << 32) | now.dwLowDateTime;
+    work->output = (cache / (L"video-" + std::to_wstring(stamp) + L".mp4")).wstring();
     work->log = work->output + L".log";
     work->progressFile = work->output + L".progress";
     DeleteFileW(work->log.c_str());
@@ -321,6 +335,7 @@ void PollImport() {
                     throw Failure{E_FAIL, L"Préparation échouée ; original conservé. Le journal se "
                                           L"trouve dans le dossier cache de Plume."};
                 Assign(finished->device, finished->output, finished->source);
+                RegisterPrepared(finished->output, finished->source, finished->fps);
                 DeleteFileW(finished->progressFile.c_str());
                 message = L"Préparation terminée. Vidéo affectée à l’écran.";
                 Log(L"Import terminé : MP4 validé et affecté");
@@ -334,7 +349,7 @@ void PollImport() {
             Error({E_FAIL, L"Vidéo préparée incompatible"});
             Log(L"Import échoué");
         }
-        RefreshSettings();
+        RefreshLibrary();
     }
 }
 

@@ -14,6 +14,10 @@ enum class Action {
     Remove,       // index = écran
     Cancel,       // annuler la préparation
     Fill,         // index 1 = remplir l'écran, 0 = vidéo entière
+    Swap,         // échanger les vidéos de deux écrans
+    UsePrepared,  // index = vidéo préparée × MaxScreens + écran
+    DeletePrepared, // index = vidéo préparée
+    LibraryPage,  // index = -1 page précédente, 1 page suivante
     ImportRate,   // index 1 = 30 images/s, 0 = cadence d'origine
 };
 struct Hit {
