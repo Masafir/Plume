@@ -1,113 +1,117 @@
 <div align="center">
 
-<img src="assets/plume.png" alt="Icône de Plume" width="128" />
+<img src="assets/plume.png" alt="Plume icon" width="128" />
 
 # Plume
 
-**Un peu de mouvement sur votre bureau.**
+**A little motion on your desktop.**
 
-Des fonds vidéo pour Windows, une vidéo par écran, avec un lecteur natif pensé pour limiter les ressources.
+Video wallpapers for Windows, one video per screen, with a native player designed to go easy on resources.
 
-<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.1.0-Setup.exe"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Plume%201.1.0%20pour%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger Plume 1.1.0 pour Windows" height="44" /></a>
+<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.1.0-Setup.exe"><img src="https://img.shields.io/badge/Download-Plume%201.1.0%20for%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Download Plume 1.1.0 for Windows" height="44" /></a>
 
-<sub>Windows 11 x64 · installation sans droits administrateur · <a href="https://github.com/Masafir/Plume/releases/latest">autres fichiers</a></sub>
+<sub>Windows 11 x64 · installs without administrator rights · <a href="https://github.com/Masafir/Plume/releases/latest">other files</a></sub>
+
+<sub>The interface is in French for now.</sub>
 
 ![Version](https://img.shields.io/badge/version-1.1.0-648cff)
 ![Windows](https://img.shields.io/badge/Windows-11%20x64-0078D4)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C)
-![Licence](https://img.shields.io/badge/licence-MIT-38a169)
+![License](https://img.shields.io/badge/license-MIT-38a169)
 
 </div>
 
 ---
 
-## Pourquoi Plume ?
+## Why Plume?
 
-Plume est né d’une idée simple : profiter d’un fond d’écran animé sans embarquer un navigateur ou un gros framework. Le projet utilise C++ et les composants vidéo de Windows pour lire des fichiers locaux derrière les icônes du bureau.
+Plume started from a simple idea: enjoy an animated wallpaper without bundling a browser or a big framework. The project uses C++ and the Windows video components to play local files behind the desktop icons.
 
-La priorité est de réduire la consommation de mémoire et de garder un fonctionnement discret. L’optimisation continue à partir des mesures réelles.
+The priority is to lower memory use and stay unobtrusive. Optimization continues, based on real measurements.
 
-## Ce que vous pouvez faire
+## What you can do
 
-- **Une vidéo différente par écran**, depuis une interface claire ou sombre avec des aperçus animés ; glissez une vidéo sur un écran pour l’y mettre.
-- **Vidéos préparées à portée de clic** : choisissez une vidéo déjà convertie et son écran, ou échangez les vidéos de deux écrans, sans nouvelle préparation.
-- **Lecture en boucle**, avec remplissage de l’écran ou affichage de l’image entière.
-- **Préparation des vidéos sur la carte graphique** (NVIDIA, AMD ou Intel), avec repli automatique sur le processeur, progression et estimation du temps restant.
-- **Imports limités à 30 images/s par défaut**, ou conservation de la cadence d’origine au choix.
-- **Pause automatique** en plein écran, quand des fenêtres cachent entièrement le fond, sur batterie, au verrouillage et pendant la veille.
-- **Fonctionnement en arrière-plan** : fermer l’interface laisse les fonds actifs.
-- **Lancement à l’ouverture de session**, facultatif.
+- **A different video on each screen**, from a light or dark interface with animated previews; drag a video onto a screen to put it there.
+- **Prepared videos one click away**: pick an already converted video and its screen, or swap the videos of two screens, without preparing them again.
+- **Looped playback**, filling the screen or showing the whole picture.
+- **Video preparation on the graphics card** (NVIDIA, AMD or Intel), with automatic fallback to the processor, progress and estimated time left.
+- **Imports capped at 30 fps by default**, or keep the original frame rate if you prefer.
+- **Automatic pause** in full screen, when windows completely cover the wallpaper, on battery, when the PC is locked and during sleep.
+- **Runs in the background**: closing the interface leaves the wallpapers running.
+- **Start at sign-in**, optional.
 
-Les vidéos originales restent intactes. Si une préparation est nécessaire, Plume crée une copie locale ; FFmpeg se ferme à la fin de cette étape.
+Original videos are left untouched. If preparation is needed, Plume creates a local copy; FFmpeg closes when that step is done.
 
-## Installer et démarrer
+## Install and get started
 
-1. Téléchargez **[Plume-1.1.0-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.1.0-Setup.exe)** (ou une autre version depuis la [page des releases](https://github.com/Masafir/Plume/releases)).
-2. Lancez le setup et choisissez vos raccourcis. L’installation se fait pour votre compte utilisateur, sans droits administrateur.
-3. Si proposé, installez **FFmpeg** pour préparer vos vidéos. Cette option nécessite Internet.
-4. Lancez **Plume**, puis sur la carte d’un écran cliquez sur **Choisir une vidéo**, ou glissez-y un fichier. Répétez pour les autres écrans.
+1. Download **[Plume-1.1.0-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.1.0-Setup.exe)** (or another version from the [releases page](https://github.com/Masafir/Plume/releases)).
+2. Run the setup and choose your shortcuts. It installs for your user account, without administrator rights.
+3. If offered, install **FFmpeg** to prepare your videos. This option needs an Internet connection.
+4. Open **Plume**, then click **Choisir une vidéo** (choose a video) on a screen's card, or drag a file onto it. Repeat for the other screens.
 
-Pendant une préparation, la vidéo précédente reste active. Une vidéo 4K longue peut demander plusieurs minutes : la barre indique l’avancement réel.
+While a video is being prepared, the previous one keeps playing. A long 4K video can take several minutes: the bar shows the actual progress.
 
-**Au quotidien :** fermez l’interface pour laisser Plume tourner ; utilisez l’icône de notification pour la rouvrir, mettre en pause ou quitter.
+**Day to day:** close the interface to leave Plume running; use the notification icon to reopen it, pause or quit.
 
-> Le setup n’est pas signé : Windows peut afficher un avertissement d’éditeur inconnu. Téléchargez depuis la release du projet. Le [guide d’installation](docs/INSTALLATION.md) détaille les avertissements Windows, la version portable et la désinstallation.
+> The setup is not signed: Windows may show an unknown publisher warning. Download it from this project's releases. The [installation guide](docs/INSTALLATION.md) (in French) covers the Windows warnings, the portable version and uninstalling.
 
-## Configuration requise
+## Requirements
 
-| Élément | Prérequis |
+| Item | Requirement |
 | :--- | :--- |
-| Système | Windows 11 64 bits, bureau Explorer et Media Foundation |
-| Lecture vidéo | GPU compatible D3D11 et décodage matériel H.264 |
-| Préparation des vidéos | FFmpeg ; carte NVIDIA (NVENC), AMD (AMF) ou Intel (Quick Sync), sinon le processeur |
-| Stockage | Espace disponible pour les copies vidéo préparées |
+| System | 64-bit Windows 11, Explorer desktop and Media Foundation |
+| Video playback | D3D11-compatible GPU with H.264 hardware decoding |
+| Video preparation | FFmpeg; NVIDIA (NVENC), AMD (AMF) or Intel (Quick Sync) card, otherwise the processor |
+| Storage | Free space for the prepared video copies |
 
-Plume a été testé sur **NVIDIA RTX 2070 SUPER**. Sur AMD et Intel, la préparation utilise leur encodeur matériel ; si celui-ci échoue, Plume bascule tout seul sur le processeur. Windows N nécessite le Media Feature Pack.
+Plume has been tested on an **NVIDIA RTX 2070 SUPER**. On AMD and Intel, preparation uses their hardware encoder; if it fails, Plume switches to the processor by itself. Windows N requires the Media Feature Pack.
 
-Aucun runtime .NET, Electron ou Visual C++ supplémentaire n’est nécessaire pour le lecteur. Les vidéos déjà compatibles peuvent être lues sans FFmpeg.
+The player needs no additional .NET, Electron or Visual C++ runtime. Videos that are already compatible can be played without FFmpeg.
 
-## Et les performances ?
+## What about performance?
 
-Le lecteur utilise **Media Foundation et D3D11**. Les images décodées restent dans des textures GPU ; le traitement vidéo assure la conversion et le redimensionnement sans rapatrier les pixels en mémoire CPU. Les aperçus réutilisent les images du fond déjà décodées.
+The player uses **Media Foundation and D3D11**. Decoded frames stay in GPU textures; video processing handles conversion and scaling without bringing the pixels back to CPU memory. Previews reuse the wallpaper frames that are already decoded.
 
-Cela réduit le travail du lecteur, mais les composants Windows et le pilote ont aussi un coût mémoire. **L’objectif de moins de 50 Mo de RAM n’est pas encore atteint.** Les essais avec deux vidéos 4K à 30 images/s ont montré environ **120–160 Mo**, selon la session sur la machine de développement. Ces chiffres ne garantissent pas la consommation sur une autre configuration.
+This reduces the player's work, but the Windows components and the driver also have a memory cost. **The goal of less than 50 MB of RAM has not been reached yet.** Tests with two 4K videos at 30 fps showed about **120–160 MB**, depending on the session, on the development machine. These figures do not guarantee what it will use on another setup.
 
-La prochaine étape est de réduire davantage les ressources en s’appuyant sur des mesures et des tests réels. Le projet ne promet pas une consommation nulle ni une compatibilité universelle.
+The next step is to cut resource use further, based on measurements and real tests. The project does not promise zero consumption or universal compatibility.
 
-## Vie privée et limites actuelles
+## Privacy and current limitations
 
-Vos vidéos restent sur votre ordinateur. Plume ne collecte pas de télémétrie et ne nécessite pas Internet pendant la lecture. Seule l’installation facultative de FFmpeg utilise le réseau.
+Your videos stay on your computer. Plume collects no telemetry and does not need the Internet during playback. Only the optional FFmpeg installation uses the network.
 
-Le profil vidéo validé est **H.264 progressif SDR**. Le HDR et certains formats particuliers restent limités. Les configurations avec plusieurs GPU, les changements d’écrans, le DPI et la reprise après veille nécessitent encore des tests sur d’autres machines. Le cache des copies préparées ne se nettoie pas automatiquement ; les copies inutiles se suppriment depuis l’interface.
+The validated video profile is **progressive SDR H.264**. HDR and some unusual formats remain limited. Multi-GPU setups, screen changes, DPI and resuming from sleep still need testing on other machines. The cache of prepared copies is not cleaned automatically; delete unneeded copies from the interface.
 
-## Un problème ou une idée ?
+## A problem or an idea?
 
-[Ouvrez une issue](https://github.com/Masafir/Plume/issues) avec la version de Plume, votre version de Windows, votre GPU, le nombre d’écrans et les étapes pour reproduire le problème. Pour un souci vidéo, précisez la résolution, le codec et la cadence si vous les connaissez.
+[Open an issue](https://github.com/Masafir/Plume/issues) with your Plume version, Windows version, GPU, number of screens and the steps to reproduce the problem. For a video issue, include the resolution, codec and frame rate if you know them.
 
-Les journaux se trouvent dans `%LOCALAPPDATA%\PlumeWallpaperV0`. Relisez-les avant de les partager : ils peuvent contenir des chemins personnels.
+Logs are in `%LOCALAPPDATA%\PlumeWallpaperV0`. Read them before sharing: they may contain personal paths.
 
-## Pour les développeurs
+## For developers
 
-Le projet est écrit en **C++20 / Win32**, avec CMake et MSVC. Le lecteur, le rendu, la gestion du bureau et l’interface sont séparés dans les sources.
+The project is written in **C++20 / Win32**, with CMake and MSVC. The player, rendering, desktop handling and interface are separate in the sources.
 
-Pour compiler, installez Visual Studio Build Tools 2022 avec les outils C++ x64, CMake et le Windows SDK **10.0.28000** ou ultérieur, puis lancez :
+To build it, install Visual Studio Build Tools 2022 with the C++ x64 tools, CMake and the Windows SDK **10.0.28000** or later, then run:
 
 ```powershell
 .\build.ps1
 ```
 
-La version avec interface est générée dans `dist\V0\PlumeV0.exe`. Pour produire le setup et les archives (Inno Setup 6 requis) : `.\tools\build-release.ps1`.
+The version with the interface is written to `dist\V0\PlumeV0.exe`. To produce the setup and archives (requires Inno Setup 6): `.\tools\build-release.ps1`.
 
-| Documentation | Contenu |
+The detailed documentation is in French:
+
+| Documentation | Contents |
 | :--- | :--- |
-| [Installation et utilisation](docs/INSTALLATION.md) | Installation, réglages et dépannage |
-| [Développement](DEVELOPMENT.md) | Organisation du code et commandes utiles |
-| [Architecture](ARCHITECTURE.md) | Choix techniques et pipeline vidéo |
-| [Mesures mémoire](MEMORY-AUDIT.md) | Méthode d’analyse et résultats |
-| [Changelog](CHANGELOG.md) | Nouveautés et corrections de chaque version |
-| [Distribution](docs/DISTRIBUTION.md) | Construction du setup et publication |
-| [Revue de sécurité](docs/SECURITY-REVIEW.md) | Périmètre vérifié et limites de la revue |
+| [Installation and use](docs/INSTALLATION.md) | Installation, settings and troubleshooting |
+| [Development](DEVELOPMENT.md) | Code organization and useful commands |
+| [Architecture](ARCHITECTURE.md) | Technical choices and video pipeline |
+| [Memory measurements](MEMORY-AUDIT.md) | Analysis method and results |
+| [Changelog](CHANGELOG.md) | What's new and fixed in each version |
+| [Distribution](docs/DISTRIBUTION.md) | Building the setup and publishing |
+| [Security review](docs/SECURITY-REVIEW.md) | What was checked and the limits of the review |
 
-## Licence
+## License
 
-Plume est un projet ouvert sous [licence MIT](LICENSE), créé par **Masafir**. Vous pouvez utiliser, modifier et redistribuer le code en conservant les mentions de licence. FFmpeg et les autres composants conservent leurs propres licences : voir les [mentions tierces](THIRD-PARTY-NOTICES.md).
+Plume is an open project under the [MIT license](LICENSE), created by **Masafir**. You may use, modify and redistribute the code as long as you keep the license notices. FFmpeg and the other components keep their own licenses: see the [third-party notices](THIRD-PARTY-NOTICES.md).
