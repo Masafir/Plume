@@ -2,6 +2,7 @@
 #include "../video/bounded_mp4.h"
 #include "version.h"
 #include "library.h"
+#include "update.h"
 
 namespace v0 {
 HWND panel = nullptr;
@@ -155,6 +156,7 @@ void RemovePrepared(size_t i) {
 void ShowMoreMenu() {
     HMENU menu = CreatePopupMenu();
     AppendMenuW(menu, MF_STRING, 1, L"Actualiser les écrans");
+    AppendMenuW(menu, MF_STRING | (importing ? MF_GRAYED : 0), 3, L"Rechercher une mise à jour…");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, 2, L"Quitter Plume (arrêter les fonds animés)");
     POINT p{};
@@ -165,6 +167,9 @@ void ShowMoreMenu() {
         RefreshSettings(true);
         message = L"Écrans actualisés.";
     } else if (chosen == 2) {
+        PostMessageW(application->window, WM_CLOSE, 0, 0);
+    } else if (chosen == 3 && update::Check(panel, {L"Plume", L"Plume", PLUME_VERSION})) {
+        update::InstallOnExit();
         PostMessageW(application->window, WM_CLOSE, 0, 0);
     }
 }

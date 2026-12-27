@@ -5,7 +5,7 @@
   #define PayloadDir SourceRoot + "\dist\release-payload"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.2.0"
 #endif
 #ifndef OutputDir
   #define OutputDir SourceRoot + "\dist\release"
@@ -61,18 +61,30 @@ Source: "{#PayloadDir}\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignorev
 
 [Icons]
 Name: "{userprograms}\Plume"; Filename: "{app}\Plume.exe"; Check: not WizardNoIcons
-Name: "{userdesktop}\Plume"; Filename: "{app}\Plume.exe"; Tasks: desktopicon; Check: not WizardNoIcons
+Name: "{userdesktop}\Plume"; Filename: "{app}\Plume.exe"; Tasks: desktopicon; Check: Fresh and not WizardNoIcons
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "PlumeWallpaperV0"; ValueData: """{app}\Plume.exe"" --background"; Tasks: autostart; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "PlumeWallpaperV0"; ValueData: """{app}\Plume.exe"" --background"; Tasks: autostart; Check: Fresh; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\Plume.exe"; Description: "Lancer Plume"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Plume.exe"; Flags: nowait skipifnotsilent; Check: Updating
 
 [UninstallRun]
 Filename: "{app}\Plume.exe"; Parameters: "--quit"; Flags: runhidden; RunOnceId: "StopPlume"
 
 [Code]
+// Mise à jour lancée depuis l'application : elle se rouvre ensuite, et les choix faits depuis (raccourci, démarrage) sont gardés.
+function Updating(): Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;
+
+function Fresh(): Boolean;
+begin
+  Result := not Updating();
+end;
+
 function NeedsFFmpeg(): Boolean;
 var
   Packages: String;

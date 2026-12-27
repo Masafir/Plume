@@ -8,13 +8,13 @@
 
 Video wallpapers for Windows, one video per screen, with a native player designed to go easy on resources.
 
-<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.1.0-Setup.exe"><img src="https://img.shields.io/badge/Download-Plume%201.1.0%20for%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Download Plume 1.1.0 for Windows" height="44" /></a>
+<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.2.0-Setup.exe"><img src="https://img.shields.io/badge/Download-Plume%201.2.0%20for%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Download Plume 1.2.0 for Windows" height="44" /></a>
 
 <sub>Windows 11 x64 · installs without administrator rights · <a href="https://github.com/Masafir/Plume/releases/latest">other files</a></sub>
 
 <sub>The interface is in French for now.</sub>
 
-![Version](https://img.shields.io/badge/version-1.1.0-648cff)
+![Version](https://img.shields.io/badge/version-1.2.0-648cff)
 ![Windows](https://img.shields.io/badge/Windows-11%20x64-0078D4)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C)
 ![License](https://img.shields.io/badge/license-MIT-38a169)
@@ -44,7 +44,7 @@ Original videos are left untouched. If preparation is needed, Plume creates a lo
 
 ## Install and get started
 
-1. Download **[Plume-1.1.0-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.1.0-Setup.exe)** (or another version from the [releases page](https://github.com/Masafir/Plume/releases)).
+1. Download **[Plume-1.2.0-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.2.0-Setup.exe)** (or another version from the [releases page](https://github.com/Masafir/Plume/releases)).
 2. Run the setup and choose your shortcuts. It installs for your user account, without administrator rights.
 3. If offered, install **FFmpeg** to prepare your videos. This option needs an Internet connection.
 4. Open **Plume**, then click **Choisir une vidéo** (choose a video) on a screen's card, or drag a file onto it. Repeat for the other screens.
@@ -78,7 +78,7 @@ The next step is to cut resource use further, based on measurements and real tes
 
 ## Privacy and current limitations
 
-Your videos stay on your computer. Plume collects no telemetry and does not need the Internet during playback. Only the optional FFmpeg installation uses the network.
+Your videos stay on your computer. Plume collects no telemetry and does not need the Internet during playback. Only the optional FFmpeg installation and the update check use the network. The check runs only when you choose **“Rechercher une mise à jour”** in the ⋯ menu: Plume asks GitHub for the latest version, checks the download and installs it if you agree.
 
 The validated video profile is **progressive SDR H.264**. HDR and some unusual formats remain limited. Multi-GPU setups, screen changes, DPI and resuming from sleep still need testing on other machines. The cache of prepared copies is not cleaned automatically; delete unneeded copies from the interface.
 

@@ -1,10 +1,10 @@
 # Plume — Installation et utilisation
 
-Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.1.0** est destinée à Windows 11 64 bits.
+Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.2.0** est destinée à Windows 11 64 bits.
 
 ## Installation recommandée
 
-1. Télécharger **Plume-1.1.0-Setup.exe** depuis la page officielle de publication.
+1. Télécharger **Plume-1.2.0-Setup.exe** depuis la page officielle de publication.
 2. Fermer une éventuelle version de Plume déjà ouverte, puis lancer le setup.
 3. Choisir les raccourcis et, si nécessaire, **Installer FFmpeg** pour préparer les vidéos. Cette option nécessite Internet et télécharge une application tierce via WinGet ; elle est facultative.
 4. Lancer **Plume** depuis le menu Démarrer.

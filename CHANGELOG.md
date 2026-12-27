@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 28 décembre 2026
+
+### Ajouté
+- **Rechercher une mise à jour**, dans le menu ⋯ : Plume demande la dernière version à GitHub, vérifie l’empreinte du fichier téléchargé, l’installe si vous le voulez, puis se rouvre. Rien n’est vérifié sans un clic.
+- Nouvelle icône.
+
 ## 1.1.0 — 20 décembre 2026
 
 ### Corrigé

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(PlumeWallpaper VERSION 1.1.0 LANGUAGES CXX RC)
+project(PlumeWallpaper VERSION 1.2.0 LANGUAGES CXX RC)
 if(NOT WIN32 OR NOT MSVC)
   message(FATAL_ERROR "Windows et MSVC sont requis")
 endif()
@@ -19,6 +19,7 @@ set(PLUME_SOURCES
   src/ui/screen_cards.cpp
   src/ui/gpu_import.cpp
   src/ui/library.cpp
+  src/ui/update.cpp
   "${CMAKE_CURRENT_BINARY_DIR}/generated/plume.rc"
   app.manifest
 )
@@ -30,8 +31,8 @@ function(add_plume_executable name)
   target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_compile_definitions(${name} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
   target_compile_options(${name} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4;/permissive-;/EHsc;/utf-8> $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CONFIG:Release>>:/O1;/GL>)
-  target_link_options(${name} PRIVATE $<$<CONFIG:Release>:/LTCG> /MANIFEST:EMBED /MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/app.manifest)
-  target_link_libraries(${name} PRIVATE d2d1 dwrite d3d11 dxgi mfplat mfreadwrite mfuuid wmcodecdspuuid ole32 shell32 user32 dwmapi wtsapi32 advapi32 comdlg32 comctl32 psapi)
+  target_link_options(${name} PRIVATE $<$<CONFIG:Release>:/LTCG> /MANIFEST:EMBED /MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/app.manifest /DELAYLOAD:winhttp.dll /DELAYLOAD:bcrypt.dll)
+  target_link_libraries(${name} PRIVATE delayimp d2d1 dwrite d3d11 dxgi mfplat mfreadwrite mfuuid wmcodecdspuuid ole32 shell32 user32 dwmapi wtsapi32 advapi32 comdlg32 comctl32 psapi)
 endfunction()
 add_plume_executable(PlumeWallpaper)
 add_plume_executable(PlumeV0)
