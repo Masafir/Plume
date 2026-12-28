@@ -10,6 +10,7 @@ enum class Action {
     None,
     Pause,        // pause / reprise de tous les écrans
     More,         // menu ⋯
+    Update,       // installer la nouvelle version
     Choose,       // index = écran
     Remove,       // index = écran
     Cancel,       // annuler la préparation

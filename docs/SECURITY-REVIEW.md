@@ -13,3 +13,5 @@ Périmètre : lancement FFmpeg, arguments et protocoles, écritures/suppressions
 Limites : exécutables non signés ; confiance requise dans FFmpeg installé et les pilotes Windows/NVIDIA. La revue et le scan ne garantissent pas l'absence de toute vulnérabilité. Pas de validation sur une machine Windows vierge.
 
 Ajout du 28 décembre 2026 (1.2.0) : Plume contient désormais un client réseau, pour la recherche de mise à jour. Il n’agit que sur demande, en HTTPS, vers GitHub ; l’installateur doit venir du dépôt officiel et correspondre à la taille et au SHA-256 publiés, sinon il est supprimé sans être lancé.
+
+Depuis la 1.3.0, le numéro de la dernière version est aussi demandé à GitHub une fois par jour, en arrière-plan ; l’option se désactive dans le menu ⋯. Le téléchargement et l’installation restent soumis à un clic.

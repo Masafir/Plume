@@ -5,7 +5,7 @@
   #define PayloadDir SourceRoot + "\dist\release-payload"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.2.0"
+  #define AppVersion "1.3.0"
 #endif
 #ifndef OutputDir
   #define OutputDir SourceRoot + "\dist\release"
@@ -64,6 +64,10 @@ Name: "{userprograms}\Plume"; Filename: "{app}\Plume.exe"; Check: not WizardNoIc
 Name: "{userdesktop}\Plume"; Filename: "{app}\Plume.exe"; Tasks: desktopicon; Check: Fresh and not WizardNoIcons
 
 [Registry]
+; Date de la dernière recherche de mise à jour, écrite par l'application.
+Root: HKCU; Subkey: "Software\Masafir"; Flags: dontcreatekey uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Masafir\Updates"; Flags: dontcreatekey uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Masafir\Updates\Plume"; Flags: dontcreatekey uninsdeletekey
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "PlumeWallpaperV0"; ValueData: """{app}\Plume.exe"" --background"; Tasks: autostart; Check: Fresh; Flags: uninsdeletevalue
 
 [Run]

@@ -1,4 +1,5 @@
 #include "settings_state.h"
+#include "update.h"
 #include "library.h"
 #include <filesystem>
 #include <map>
@@ -448,9 +449,7 @@ void PaintPanel() {
     float width = Dip(rc.right), height = Dip(rc.bottom);
 
     // En-tête
-    Text(L"Plume", titleFormat.Get(), Rect(Pad, 18, width - 300, 50), theme.ink);
-    Text(L"Un fond animé par écran. Fermer cette fenêtre laisse vos fonds actifs.", bodyFormat.Get(),
-         Rect(Pad, 50, width - 300, 72), theme.muted);
+    Text(L"Plume", titleFormat.Get(), Rect(Pad, 18, width / 2, 50), theme.ink);
     float right = width - Pad;
     Button(Rect(right - 40, 22, right, 58), L"", Action::More, 0, false, true, L"\xE712");
     bool paused = application->manualPause;
@@ -458,14 +457,29 @@ void PaintPanel() {
     float pw = TextWidth(pauseLabel, bodyBold.Get()) + 58;
     Button(Rect(right - 48 - pw, 22, right - 48, 58), pauseLabel, Action::Pause, 0, false, true,
            paused ? L"\xE768" : L"\xE769");
+    float end = right - 56 - pw;
     if (displays.size() > 1) {
         bool any = std::any_of(displays.begin(), displays.end(), [](const Screen& s) {
             auto t = Target(s.device);
             return t && !t->options.video.empty();
         });
-        float sw = TextWidth(L"Échanger", bodyBold.Get()) + 58, end = right - 56 - pw;
+        float sw = TextWidth(L"Échanger", bodyBold.Get()) + 58;
         Button(Rect(end - sw, 22, end, 58), L"Échanger", Action::Swap, 0, false, any && !importing, L"\xE8AB");
+        end -= sw + 8;
     }
+    if (const std::wstring version = update::Available(); !version.empty()) {
+        std::wstring label = L"Mise à jour " + version;
+        if (end - TextWidth(label, bodyBold.Get()) - 58 < Pad + 120)
+            label = L"Mise à jour";
+        const float left = end - TextWidth(label, bodyBold.Get()) - 58;
+        Button(Rect(left, 22, end, 58), label, Action::Update, 0, true, !importing, L"\xE896");
+        end = left - 8;
+    }
+    const float room = std::min(width - 300, end - 4);
+    std::wstring subtitle = L"Un fond animé par écran. Fermer cette fenêtre laisse vos fonds actifs.";
+    if (Pad + TextWidth(subtitle, bodyFormat.Get()) > room)
+        subtitle = L"Un fond animé par écran.";
+    Text(subtitle, bodyFormat.Get(), Rect(Pad, 50, room, 72), theme.muted);
 
     // Cartes des écrans
     for (size_t i = 0; i < cards.size() && i < displays.size(); ++i) {

@@ -9,6 +9,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -19,15 +20,16 @@
 #pragma comment(lib, "bcrypt")
 #pragma comment(lib, "comctl32")
 #pragma comment(lib, "shell32")
+#pragma comment(lib, "advapi32")
 
 namespace update {
 namespace {
 
 #ifdef UPDATE_TEST // serveur local, seulement dans le programme d'essai
-const std::wstring kApi = L"http://127.0.0.1:8765/api/", kSite = L"http://127.0.0.1:8765/site/";
+constexpr wchar_t kApi[] = L"http://127.0.0.1:8765/api/", kSite[] = L"http://127.0.0.1:8765/site/";
 constexpr bool kHttps = false;
 #else
-const std::wstring kApi = L"https://api.github.com/repos/Masafir/", kSite = L"https://github.com/Masafir/";
+constexpr wchar_t kApi[] = L"https://api.github.com/repos/Masafir/", kSite[] = L"https://github.com/Masafir/";
 constexpr bool kHttps = true;
 #endif
 constexpr uint64_t kMaxSetup = 200u << 20;
@@ -259,6 +261,70 @@ struct Release {
     uint64_t size = 0;
 };
 
+// Ce que l'application retient entre deux lancements.
+std::wstring Key(const std::wstring& repo) {
+    return L"Software\\Masafir\\Updates\\" + repo;
+}
+
+uint64_t LoadNumber(const std::wstring& repo, const wchar_t* name, uint64_t missing) {
+    uint64_t value = 0;
+    DWORD size = sizeof(value);
+    return RegGetValueW(HKEY_CURRENT_USER, Key(repo).c_str(), name, RRF_RT_REG_QWORD, nullptr, &value, &size) ? missing : value;
+}
+
+void SaveNumber(const std::wstring& repo, const wchar_t* name, uint64_t value) {
+    RegSetKeyValueW(HKEY_CURRENT_USER, Key(repo).c_str(), name, REG_QWORD, &value, sizeof(value));
+}
+
+std::wstring LoadLatest(const std::wstring& repo) {
+    wchar_t text[32];
+    DWORD size = sizeof(text);
+    return RegGetValueW(HKEY_CURRENT_USER, Key(repo).c_str(), L"Latest", RRF_RT_REG_SZ, nullptr, text, &size) ? L"" : text;
+}
+
+uint64_t Now() { // en secondes
+    FILETIME t;
+    GetSystemTimeAsFileTime(&t);
+    return ((uint64_t(t.dwHighDateTime) << 32) | t.dwLowDateTime) / 10'000'000;
+}
+
+struct Watcher {
+    std::mutex mutex;
+    std::wstring repo, version, available;
+    HWND window = nullptr;
+    UINT message = 0;
+    HANDLE wake = nullptr;
+};
+Watcher& TheWatcher() { // jamais détruit : son fil peut encore tourner quand le programme se termine
+    static Watcher& w = *new Watcher;
+    return w;
+}
+
+void Refresh() {
+    Watcher& w = TheWatcher();
+    {
+        std::lock_guard lock(w.mutex);
+        if (!w.window)
+            return;
+        const std::wstring latest = LoadLatest(w.repo);
+        w.available = LoadNumber(w.repo, L"Daily", 1) && Newer(latest, w.version) ? latest : L"";
+    }
+    PostMessageW(w.window, w.message, 0, 0);
+}
+
+// Une version sans installateur (publication en cours) n'est pas annoncée.
+void Remember(const std::wstring& repo, const Release& r) {
+    const std::wstring latest = r.url.empty() ? L"" : r.version;
+    RegSetKeyValueW(HKEY_CURRENT_USER, Key(repo).c_str(), L"Latest", REG_SZ, latest.c_str(), DWORD((latest.size() + 1) * sizeof(wchar_t)));
+    SaveNumber(repo, L"Checked", Now());
+}
+
+// Prises seulement dans le dossier de Windows, même si un fichier du même nom traîne à côté de l'exe.
+void LoadSystemLibraries() {
+    for (const wchar_t* dll : {L"winhttp.dll", L"bcrypt.dll"})
+        LoadLibraryExW(dll, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+}
+
 constexpr wchar_t kNoNetwork[] = L"GitHub est injoignable. Vérifiez votre connexion à Internet, puis réessayez.";
 
 std::wstring FindLatest(const std::wstring& repo, Release& out) { // vide, ou l'erreur à afficher
@@ -423,6 +489,8 @@ void ShowMessage(HWND hwnd, Dialog& d, std::wstring main, std::wstring text) {
 
 void ShowFound(HWND hwnd, Dialog& d) {
     const Release& r = d.work->release;
+    Remember(d.product.repo, r);
+    Refresh();
     const std::wstring name = d.product.name;
     if (!Newer(r.version, d.product.version)) {
         ShowMessage(hwnd, d, name + L" est à jour", L"Vous avez la version " + std::wstring(d.product.version) + L", la plus récente.");
@@ -487,7 +555,7 @@ HRESULT CALLBACK OnDialog(HWND hwnd, UINT message, WPARAM wp, LPARAM, LONG_PTR d
             return S_FALSE;
         }
         if (wp == kPage)
-            ShellExecuteW(hwnd, L"open", (kSite + d.product.repo + L"/releases/latest").c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+            ShellExecuteW(hwnd, L"open", (std::wstring(kSite) + d.product.repo + L"/releases/latest").c_str(), nullptr, nullptr, SW_SHOWNORMAL);
     }
     return S_OK;
 }
@@ -495,16 +563,74 @@ HRESULT CALLBACK OnDialog(HWND hwnd, UINT message, WPARAM wp, LPARAM, LONG_PTR d
 Ready pending;
 bool wanted = false;
 
+void WatchLoop() {
+    constexpr uint64_t kDay = 24 * 60 * 60;
+    Watcher& w = TheWatcher();
+    WaitForSingleObject(w.wake, 4000); // laisse l'application s'ouvrir
+    for (;;) {
+        const uint64_t now = Now(), checked = LoadNumber(w.repo, L"Checked", 0);
+        // Une date dans le futur (horloge corrigée) ne doit pas bloquer la recherche.
+        if (LoadNumber(w.repo, L"Daily", 1) && (now >= checked + kDay || checked > now)) {
+            LoadSystemLibraries();
+            Release release;
+            const std::wstring error = FindLatest(w.repo, release);
+            if (error.empty())
+                Remember(w.repo, release);
+            else if (error != kNoNetwork) // sans réseau, nouvel essai plus tard ; sinon GitHub a répondu : demain
+                SaveNumber(w.repo, L"Checked", Now());
+            Refresh();
+        }
+        WaitForSingleObject(w.wake, 30 * 60 * 1000);
+    }
+}
+
 } // namespace
+
+void Watch(HWND window, UINT message, const Product& product) {
+    Watcher& w = TheWatcher();
+    if (w.window)
+        return;
+    w.repo = product.repo;
+    w.version = product.version;
+    w.message = message;
+    w.wake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    if (!w.wake)
+        return;
+    w.window = window;
+    Refresh(); // ce qu'on savait déjà
+    std::thread(WatchLoop).detach();
+}
+
+std::wstring Available() {
+    Watcher& w = TheWatcher();
+    std::lock_guard lock(w.mutex);
+    return w.available;
+}
+
+bool Daily(const Product& product) {
+    return LoadNumber(product.repo, L"Daily", 1) != 0;
+}
+
+void SetDaily(const Product& product, bool on) {
+    SaveNumber(product.repo, L"Daily", on);
+    Refresh();
+    if (on && TheWatcher().wake)
+        SetEvent(TheWatcher().wake);
+}
+
+void AddToMenu(HMENU menu, UINT check, UINT daily, const Product& product, bool enabled) {
+    const std::wstring version = Available();
+    AppendMenuW(menu, MF_STRING | (enabled ? 0 : MF_GRAYED), check,
+                version.empty() ? L"Rechercher une mise à jour…" : (L"Installer la mise à jour " + version + L"…").c_str());
+    AppendMenuW(menu, MF_STRING | (Daily(product) ? MF_CHECKED : 0), daily, L"Vérifier les mises à jour une fois par jour");
+}
 
 bool Check(HWND owner, const Product& product) {
     static bool open = false;
     if (open)
         return false;
     open = true;
-    // Jamais prises ailleurs que dans le dossier de Windows, même si un fichier du même nom traîne à côté de l'exe.
-    for (const wchar_t* dll : {L"winhttp.dll", L"bcrypt.dll"})
-        LoadLibraryExW(dll, nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    LoadSystemLibraries();
     pending.Drop();
     wanted = false;
     RemoveOld(product.repo);

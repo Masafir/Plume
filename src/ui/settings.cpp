@@ -153,10 +153,17 @@ void RemovePrepared(size_t i) {
     RefreshLibrary();
     message = L"« " + item.Name() + L" » supprimée : " + std::to_wstring((freed + 524288) / 1048576) + L" Mo libérés.";
 }
+constexpr update::Product Product{L"Plume", L"Plume", PLUME_VERSION};
+void SearchUpdate() {
+    if (!importing && update::Check(panel, Product)) {
+        update::InstallOnExit();
+        PostMessageW(application->window, WM_CLOSE, 0, 0);
+    }
+}
 void ShowMoreMenu() {
     HMENU menu = CreatePopupMenu();
     AppendMenuW(menu, MF_STRING, 1, L"Actualiser les écrans");
-    AppendMenuW(menu, MF_STRING | (importing ? MF_GRAYED : 0), 3, L"Rechercher une mise à jour…");
+    update::AddToMenu(menu, 3, 4, Product, !importing);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, 2, L"Quitter Plume (arrêter les fonds animés)");
     POINT p{};
@@ -168,9 +175,10 @@ void ShowMoreMenu() {
         message = L"Écrans actualisés.";
     } else if (chosen == 2) {
         PostMessageW(application->window, WM_CLOSE, 0, 0);
-    } else if (chosen == 3 && update::Check(panel, {L"Plume", L"Plume", PLUME_VERSION})) {
-        update::InstallOnExit();
-        PostMessageW(application->window, WM_CLOSE, 0, 0);
+    } else if (chosen == 3) {
+        SearchUpdate();
+    } else if (chosen == 4) {
+        update::SetDaily(Product, !update::Daily(Product));
     }
 }
 void Run(const Hit& h) {
@@ -178,6 +186,9 @@ void Run(const Hit& h) {
     case Action::Pause:
         application->manualPause = !application->manualPause;
         ForTargets(UpdatePause);
+        break;
+    case Action::Update:
+        SearchUpdate();
         break;
     case Action::More:
         ShowMoreMenu();
@@ -351,6 +362,13 @@ void RefreshSettings(bool rebuild) {
     }
     BindPreviews();
     InvalidateRect(panel, nullptr, FALSE);
+}
+void WatchUpdates() {
+    update::Watch(application->window, NewVersionMessage, v0::Product);
+}
+void ShowNewVersion() {
+    if (v0::panel)
+        InvalidateRect(v0::panel, nullptr, FALSE);
 }
 void OpenSettings() {
     using namespace v0;

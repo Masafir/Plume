@@ -1,4 +1,4 @@
-Plume 1.2.0 - Informations avant installation
+Plume 1.3.0 - Informations avant installation
 
 Plume affiche des vidéos derrière les icônes du bureau. L'installation se fait uniquement dans votre compte Windows, sans droits administrateur. Le démarrage automatique est facultatif.
 

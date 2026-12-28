@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 — 28 décembre 2026
+
+### Ajouté
+- **Plume prévient quand une nouvelle version existe** : un bouton « Mise à jour » apparaît en haut de la fenêtre. Plume demande le numéro de la dernière version à GitHub une fois par jour, sans rien envoyer sur vous. Cela se désactive dans le menu ⋯.
+
 ## 1.2.0 — 28 décembre 2026
 
 ### Ajouté

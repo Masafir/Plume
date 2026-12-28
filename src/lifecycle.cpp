@@ -125,6 +125,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
                 PostMessageW(hwnd, WM_CLOSE, 0, 0);
         }
         return 0;
+    case NewVersionMessage:
+        if constexpr (V0Build)
+            ShowNewVersion();
+        return 0;
     case ErrorMessage:
         if constexpr (V0Build)
             if (!application->testMode) {

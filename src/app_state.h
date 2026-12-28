@@ -8,7 +8,7 @@ constexpr wchar_t ClassName[] = L"PlumeWallpaper.V0.Window";
 constexpr bool V0Build = false;
 constexpr wchar_t ClassName[] = L"PlumeWallpaper.Window";
 #endif
-constexpr UINT TrayMessage = WM_APP + 1, ErrorMessage = WM_APP + 2;
+constexpr UINT TrayMessage = WM_APP + 1, ErrorMessage = WM_APP + 2, NewVersionMessage = WM_APP + 3;
 constexpr DWORD VideoStream = static_cast<DWORD>(MF_SOURCE_READER_FIRST_VIDEO_STREAM);
 constexpr DWORD AllStreams = static_cast<DWORD>(MF_SOURCE_READER_ALL_STREAMS);
 struct Handle {

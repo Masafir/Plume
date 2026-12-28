@@ -388,6 +388,9 @@ int RunApplication(HINSTANCE instance) {
             if ((!app.testMode && !app.background) || app.uiSmokeTest || app.showSettings)
                 OpenSettings();
         if constexpr (V0Build)
+            if (!app.testMode)
+                WatchUpdates();
+        if constexpr (V0Build)
             if (!app.importTest.empty()) {
                 if (!app.testMode && app.importScreen.empty())
                     throw Failure{E_INVALIDARG, L"--import-test requiert --test-seconds"};
