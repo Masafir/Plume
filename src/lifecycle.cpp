@@ -217,7 +217,7 @@ void Tick() {
                     swprintf_s(text,
                                L"Session écran: frames=%llu previews=%llu pause=%u active=%u visible=%u",
                                state->frames.load(), state->previewFrames.load(), state->pause.load(),
-                               state->active, IsWindowVisible(state->window));
+                               state->active.load(), IsWindowVisible(state->window));
                     Log(text);
                 });
                 application->nextDiagnostics = GetTickCount64() + 10000;

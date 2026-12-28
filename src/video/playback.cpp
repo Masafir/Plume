@@ -411,9 +411,11 @@ class Pipeline {
         Audit(L"after-swapchain-processor", true);
     }
     void Run() {
-        bool cycleHasSample = false;
+        bool cycleHasSample = false, shown = false;
+        // Même en pause, la première image est affichée : sinon l'écran reste vide et Plume a l'air en panne.
+        auto held = [&] { return state->pause && (shown || !state->active); };
         while (!state->stop) {
-            if (state->pause) {
+            if (held()) {
                 // Hold at most one sample (here none); no decode or Present while paused.
                 WaitForSingleObject(state->wake.value, INFINITE);
                 firstTimestamp = -1;
@@ -494,7 +496,7 @@ class Pipeline {
             }
             LONGLONG due =
                 clockStart + LONGLONG((timestamp - firstTimestamp) * double(frequency.QuadPart) / 10000000.0);
-            while (!state->stop && !state->pause) {
+            while (!state->stop && !held()) {
                 LONGLONG remaining = due - Counter();
                 if (remaining <= 0)
                     break;
@@ -503,11 +505,12 @@ class Pipeline {
             }
             if (state->stop)
                 break;
-            if (state->pause) {
+            if (held()) {
                 firstTimestamp = -1;
                 continue;
             }
             if (state->root->auditNoRender) {
+                shown = true;
                 ++state->frames;
                 continue;
             }
@@ -527,6 +530,7 @@ class Pipeline {
                 Preview(stream);
             }
             Check(swap->Present(1, 0), L"Present / GPU retiré");
+            shown = true;
             if (++state->frames == 1) {
                 Log(L"Première frame GPU présentée");
                 Audit(L"after-first-present", true);

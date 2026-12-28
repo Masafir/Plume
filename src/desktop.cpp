@@ -231,9 +231,23 @@ bool Covered() {
 }
 void UpdatePause() {
     SYSTEM_POWER_STATUS power{};
-    bool onBattery = state->options.battery && GetSystemPowerStatus(&power) && power.ACLineStatus == 0;
-    bool paused = !state->active || state->root->locked || state->root->sleeping ||
-                  state->root->manualPause || onBattery || Fullscreen() || Covered();
+    bool onBattery = state->root->options.battery && GetSystemPowerStatus(&power) && power.ACLineStatus == 0;
+    const wchar_t* reason = L"";
+    bool paused = true;
+    if (!state->active || state->root->locked || state->root->sleeping || state->root->manualPause)
+        ;
+    else if (onBattery)
+        reason = L" : sur batterie";
+    else if (Fullscreen())
+        reason = L" : plein écran";
+    else if (Covered())
+        reason = L" : fond caché";
+    else
+        paused = false;
+    if constexpr (V0Build)
+        if (HWND window = SettingsWindow(); window && (state->pause != paused || wcscmp(state->pauseReason, reason)))
+            InvalidateRect(window, nullptr, FALSE);
+    state->pauseReason = reason;
     if (state->pause.exchange(paused) != paused)
         SetEvent(state->wake.value);
 }

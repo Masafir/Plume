@@ -56,11 +56,12 @@ struct State {
     Handle wake;
     std::thread playback;
     bool locked = false, sleeping = false, manualPause = false;
+    const wchar_t* pauseReason = L""; // affichée dans la fenêtre ; lue et écrite par le fil de l'interface
     UINT taskbarMessage = 0;
     Failure error{S_OK, L""}; // Published by PostMessage, read after joining thread.
     State* root = this;
     std::wstring monitorDevice;
-    bool active = true;
+    std::atomic<bool> active{true};
     std::vector<std::unique_ptr<State>> children;
     std::shared_ptr<SharedGpu> gpu;
     std::mutex gpuMutex;

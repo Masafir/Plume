@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.1 — 28 décembre 2026
+
+### Ajouté
+- **Sur un portable, vous choisissez** si les fonds se mettent en pause ou continuent sur batterie, directement dans la fenêtre.
+- La carte de chaque écran indique la raison de la pause : sur batterie, plein écran ou fond caché.
+
+### Corrigé
+- La première image s’affiche même si Plume démarre en pause. Avant, l’écran restait vide sur un portable débranché.
+- Si le fichier préparé par la carte graphique n’est pas lisible, Plume recommence avec le processeur.
+
+### Modifié
+- Icône au trait plus fin.
+
 ## 1.3.0 — 28 décembre 2026
 
 ### Ajouté

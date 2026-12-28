@@ -309,6 +309,14 @@ void PollImport() {
     if (importing && WaitForSingleObject(importing->process, 0) == WAIT_OBJECT_0) {
         DWORD code = 1;
         GetExitCodeProcess(importing->process, &code);
+        if (!code && !importing->cancelled) {
+            try {
+                BoundedMp4 validate(importing->output, 4);
+            } catch (Failure) {
+                code = 1; // fichier produit, mais que le lecteur refuse : même traitement qu'un échec
+                Log(L"Fichier préparé refusé par le lecteur");
+            }
+        }
         // Un encodeur matériel refusé (pilote, codec, carte occupée) : on passe au suivant, sans rien perdre.
         if (code && !importing->cancelled && importing->step + 1 < importing->chain.size()) {
             auto failed = importing->chain[importing->step].label;

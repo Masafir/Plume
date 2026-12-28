@@ -23,6 +23,17 @@ ComPtr<IDWriteFactory> write;
 ComPtr<IDWriteTextFormat> titleFormat, bodyFormat, bodyBold, captionFormat, iconFormat;
 
 constexpr float Pad = 24, Gap = 16, HeaderH = 84, CardHead = 58, CardFoot = 92, FooterH = 150;
+// Le choix « Sur batterie » n'a de sens que sur un portable.
+bool HasBattery() {
+    static const bool has = [] {
+        SYSTEM_POWER_STATUS power{};
+        return GetSystemPowerStatus(&power) && power.BatteryFlag != 255 && !(power.BatteryFlag & 128);
+    }();
+    return has;
+}
+float FooterHeight() {
+    return FooterH + (HasBattery() ? 44.f : 0.f);
+}
 constexpr float LibraryHead = 62, TileGap = 12, TileFoot = 64;
 
 // Bibliothèque : une ligne de vidéos déjà préparées, paginée.
@@ -378,13 +389,13 @@ void BuildCards() {
     float cardH = CardHead + previewH + CardFoot;
     int rows = (count + columns - 1) / columns;
     float width = Pad * 2 + columns * cardW + (columns - 1) * Gap;
-    float height = HeaderH + rows * cardH + (rows - 1) * Gap + FooterH;
+    float height = HeaderH + rows * cardH + (rows - 1) * Gap + FooterHeight();
     if (!prepared.empty()) {
         float content = width - Pad * 2;
         tilesPerPage = std::max(1, int((content + TileGap) / (170 + TileGap)));
         tileW = (content - float(tilesPerPage - 1) * TileGap) / float(tilesPerPage);
         thumbH = std::round((tileW - 16) * 9 / 16);
-        libraryTop = height - FooterH + 18;
+        libraryTop = height - FooterHeight() + 18;
         // Sur un petit écran, la liste perd ses vignettes plutôt que de déborder.
         MONITORINFO mi{sizeof(mi)};
         GetMonitorInfoW(MonitorFromWindow(panel, MONITOR_DEFAULTTOPRIMARY), &mi);
@@ -509,7 +520,7 @@ void PaintPanel() {
             stateText = L"Préparation " + std::to_wstring(importing->lastPercent) + L" %";
             dot = theme.accent;
         } else if (hasVideo && (t->pause || application->manualPause)) {
-            stateText = L"En pause";
+            stateText = std::wstring(L"En pause") + t->pauseReason;
             dot = theme.muted;
         } else if (hasVideo) {
             stateText = L"Lecture";
@@ -557,13 +568,18 @@ void PaintPanel() {
     PaintLibrary(width);
 
     // Réglages communs et message
-    float fy = height - FooterH + 18;
+    float fy = height - FooterHeight() + 18;
     brush->SetColor(theme.border);
     target->DrawLine(D2D1::Point2F(Pad, fy - 8), D2D1::Point2F(width - Pad, fy - 8), brush.Get(), 1);
     Segmented(Pad, fy + 4, L"Cadrage", L"Remplir l’écran", L"Vidéo entière", application->options.fill,
               Action::Fill);
     Segmented(Pad, fy + 48, L"Préparation des vidéos", L"30 images/s, plus économe", L"Cadence d’origine",
               application->options.importFps != 0, Action::ImportRate);
+    if (HasBattery()) {
+        Segmented(Pad, fy + 92, L"Sur batterie", L"Mettre en pause", L"Continuer", application->options.battery,
+                  Action::Battery);
+        fy += 44;
+    }
     Text(message, captionFormat.Get(), Rect(Pad, fy + 92, width - Pad, height - 8), theme.muted,
          DWRITE_TEXT_ALIGNMENT_LEADING, true);
 

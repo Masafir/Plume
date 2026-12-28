@@ -227,6 +227,13 @@ void Run(const Hit& h) {
     case Action::LibraryPage:
         TurnLibraryPage(h.index);
         break;
+    case Action::Battery:
+        application->options.battery = h.index == 1;
+        Save(application->options);
+        ForTargets(UpdatePause);
+        message = application->options.battery ? L"Les fonds se mettront en pause sur batterie."
+                                              : L"Les fonds continueront sur batterie, qui se videra plus vite.";
+        break;
     case Action::ImportRate:
         application->options.importFps = h.index == 1 ? 30 : 0;
         Save(application->options);

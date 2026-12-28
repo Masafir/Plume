@@ -8,13 +8,13 @@
 
 Video wallpapers for Windows, one video per screen, with a native player designed to go easy on resources.
 
-<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.3.0-Setup.exe"><img src="https://img.shields.io/badge/Download-Plume%201.3.0%20for%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Download Plume 1.3.0 for Windows" height="44" /></a>
+<a href="https://github.com/Masafir/Plume/releases/latest/download/Plume-1.3.1-Setup.exe"><img src="https://img.shields.io/badge/Download-Plume%201.3.1%20for%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white" alt="Download Plume 1.3.1 for Windows" height="44" /></a>
 
 <sub>Windows 11 x64 · installs without administrator rights · <a href="https://github.com/Masafir/Plume/releases/latest">other files</a></sub>
 
 <sub>The interface is in French for now.</sub>
 
-![Version](https://img.shields.io/badge/version-1.3.0-648cff)
+![Version](https://img.shields.io/badge/version-1.3.1-648cff)
 ![Windows](https://img.shields.io/badge/Windows-11%20x64-0078D4)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C)
 ![License](https://img.shields.io/badge/license-MIT-38a169)
@@ -36,7 +36,7 @@ The priority is to lower memory use and stay unobtrusive. Optimization continues
 - **Looped playback**, filling the screen or showing the whole picture.
 - **Video preparation on the graphics card** (NVIDIA, AMD or Intel), with automatic fallback to the processor, progress and estimated time left.
 - **Imports capped at 30 fps by default**, or keep the original frame rate if you prefer.
-- **Automatic pause** in full screen, when windows completely cover the wallpaper, on battery, when the PC is locked and during sleep.
+- **Automatic pause** in full screen, when windows completely cover the wallpaper, when the PC is locked and during sleep. On a laptop, you choose whether Plume pauses on battery (the default) or keeps running.
 - **Runs in the background**: closing the interface leaves the wallpapers running.
 - **Start at sign-in**, optional.
 
@@ -44,7 +44,7 @@ Original videos are left untouched. If preparation is needed, Plume creates a lo
 
 ## Install and get started
 
-1. Download **[Plume-1.3.0-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.3.0-Setup.exe)** (or another version from the [releases page](https://github.com/Masafir/Plume/releases)).
+1. Download **[Plume-1.3.1-Setup.exe](https://github.com/Masafir/Plume/releases/latest/download/Plume-1.3.1-Setup.exe)** (or another version from the [releases page](https://github.com/Masafir/Plume/releases)).
 2. Run the setup and choose your shortcuts. It installs for your user account, without administrator rights.
 3. If offered, install **FFmpeg** to prepare your videos. This option needs an Internet connection.
 4. Open **Plume**, then click **Choisir une vidéo** (choose a video) on a screen's card, or drag a file onto it. Repeat for the other screens.

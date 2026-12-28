@@ -12,6 +12,7 @@ root.mkdir(exist_ok=True)
 
 CREAM, INK, WHITE, WOOD = (255, 244, 224), (42, 24, 64), (255, 255, 255), (222, 146, 84)
 RED, YELLOW, GREEN, BLUE, VIOLET = (239, 91, 76), (255, 192, 70), (28, 168, 143), (74, 120, 238), (106, 61, 232)
+LINE = 0.58  # finesse du contour
 
 
 def turn(points, angle, cx=32, cy=32):
@@ -35,6 +36,8 @@ def curve(*p, n=30):
 
 
 def stroke(d, points, width, color=INK):
+    if color == INK:
+        width *= LINE
     p = [(x * K, y * K) for x, y in points]
     r = width * K / 2
     d.line(p, fill=color, width=round(width * K))

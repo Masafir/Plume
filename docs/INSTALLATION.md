@@ -1,10 +1,10 @@
 # Plume — Installation et utilisation
 
-Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.3.0** est destinée à Windows 11 64 bits.
+Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.3.1** est destinée à Windows 11 64 bits.
 
 ## Installation recommandée
 
-1. Télécharger **Plume-1.3.0-Setup.exe** depuis la page officielle de publication.
+1. Télécharger **Plume-1.3.1-Setup.exe** depuis la page officielle de publication.
 2. Fermer une éventuelle version de Plume déjà ouverte, puis lancer le setup.
 3. Choisir les raccourcis et, si nécessaire, **Installer FFmpeg** pour préparer les vidéos. Cette option nécessite Internet et télécharge une application tierce via WinGet ; elle est facultative.
 4. Lancer **Plume** depuis le menu Démarrer.
@@ -34,7 +34,7 @@ La barre avance selon le travail réellement effectué. Elle indique le pourcent
 
 La section **Vidéos préparées** liste les vidéos déjà converties : cliquez sur l’écran voulu pour en appliquer une immédiatement. La corbeille supprime définitivement une copie inutilisée, sans toucher au fichier d’origine. **Échanger** inverse les vidéos de deux écrans.
 
-**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer** arrête le fond de cet écran. **Pause** suspend les fonds. Le logiciel se met aussi en pause sur batterie, lors d’un plein écran sur l’écran concerné, quand des fenêtres cachent entièrement le fond, du verrouillage et de la veille.
+**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer** arrête le fond de cet écran. **Pause** suspend les fonds. Sur un portable, **Sur batterie** permet de choisir entre **Mettre en pause** (par défaut) et **Continuer**. Le logiciel se met aussi en pause lors d’un plein écran sur l’écran concerné, quand des fenêtres cachent entièrement le fond, du verrouillage et de la veille.
 
 Fermer l’interface laisse les fonds actifs. L’icône de notification ou un nouveau lancement rouvre l’interface. Le menu **⋯** propose **Quitter**, qui arrête Plume et une éventuelle préparation en cours.
 
@@ -71,6 +71,7 @@ Les données se trouvent dans `%LOCALAPPDATA%\PlumeWallpaperV0` : `settings.ini`
 ## Limites et dépannage
 
 - **RAM :** la cible de 50 Mo n’est pas atteinte. Sur la machine de développement, deux vidéos 4K à 30 images/s ont utilisé environ 120–160 Mo selon la session ; les résultats varient selon le GPU, le pilote et les fichiers.
+- **Fond immobile :** la carte de l’écran indique la raison de la pause : sur batterie, plein écran ou fond caché par des fenêtres.
 - **Fond absent :** vérifier que l’écran a une vidéo affectée et que le logiciel n’est pas en pause. Actualiser les écrans, puis quitter et relancer Plume après un redémarrage d’Explorer.
 - **Import impossible :** vérifier FFmpeg et la compatibilité du GPU avec le codec. Lire le journal d’import dans `cache`. Ne pas installer des codecs ou changer le mode GPU au hasard.
 - **HDR, entrelacement, rotations, codecs atypiques :** prise en charge limitée. Le profil validé est H.264 progressif SDR ; la préparation ne garantit pas la fidélité HDR.
