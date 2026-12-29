@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 — 29 décembre 2026
+
+### Ajouté
+- La pause que vous mettez vous-même est gardée au prochain démarrage, jusqu’à ce que vous cliquiez sur « Reprendre ».
+- La carte de l’écran l’indique : « En pause : à votre demande ».
+
 ## 1.3.1 — 28 décembre 2026
 
 ### Ajouté

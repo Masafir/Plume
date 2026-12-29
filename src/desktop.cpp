@@ -234,8 +234,10 @@ void UpdatePause() {
     bool onBattery = state->root->options.battery && GetSystemPowerStatus(&power) && power.ACLineStatus == 0;
     const wchar_t* reason = L"";
     bool paused = true;
-    if (!state->active || state->root->locked || state->root->sleeping || state->root->manualPause)
+    if (!state->active || state->root->locked || state->root->sleeping)
         ;
+    else if (state->root->manualPause)
+        reason = L" : à votre demande";
     else if (onBattery)
         reason = L" : sur batterie";
     else if (Fullscreen())

@@ -181,6 +181,15 @@ void Save(const Options& o) {
         !WritePrivateProfileStringW(L"wallpaper", L"compat", o.compat ? L"1" : L"0", o.ini.c_str()))
         throw Failure{HRESULT_FROM_WIN32(GetLastError()), L"Sauvegarder INI"};
 }
+// La pause choisie par l'utilisateur est gardée au prochain démarrage.
+void TogglePause() {
+    application->manualPause = !application->manualPause;
+    if (!application->testMode &&
+        !WritePrivateProfileStringW(L"wallpaper", L"paused", application->manualPause ? L"1" : L"0",
+                                    application->options.ini.c_str()))
+        Log(L"Pause non enregistrée dans l'INI");
+    ForTargets(UpdatePause);
+}
 // Before 1.1.0 the Run entry had no argument, so the settings window opened at every sign-in.
 // Only an entry that starts this very executable is rewritten; a disabled autostart stays disabled.
 void UpgradeAutoStart() {

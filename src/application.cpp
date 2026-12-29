@@ -131,6 +131,7 @@ int RunApplication(HINSTANCE instance) {
         app.options.span = wcscmp(saved, L"span") == 0;
         app.options.battery =
             GetPrivateProfileIntW(L"wallpaper", L"battery", 1, app.options.ini.c_str()) != 0;
+        app.manualPause = GetPrivateProfileIntW(L"wallpaper", L"paused", 0, app.options.ini.c_str()) != 0;
         app.options.compat = GetPrivateProfileIntW(L"wallpaper", L"compat", 0, app.options.ini.c_str()) != 0;
         if constexpr (V0Build)
             app.options.importFps =
@@ -201,6 +202,7 @@ int RunApplication(HINSTANCE instance) {
                     throw Failure{E_INVALIDARG, L"Durée de test : 1 à 86400 secondes"};
                 testSeconds = UINT(duration);
                 app.testMode = true;
+                app.manualPause = false;
             } else if (arg == L"--report") {
                 if (++i >= argc)
                     throw Failure{E_INVALIDARG, L"Chemin du rapport manquant"};

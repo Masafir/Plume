@@ -114,6 +114,7 @@ LRESULT CALLBACK WindowProc(HWND, UINT, WPARAM, LPARAM);
 std::wstring ConfigPath();
 void Save(const Options&);
 void SaveScreens();
+void TogglePause();
 void AdoptScreenKeys(const std::vector<Screen>& screens);
 std::wstring ReadSetting(const wchar_t* section, const std::wstring& key);
 void CreateUnicodeIni(const std::wstring& path);

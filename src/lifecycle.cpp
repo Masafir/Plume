@@ -106,8 +106,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
             DestroyWindow(owner);
             DestroyMenu(menu);
             if (command == 1) {
-                application->manualPause = !application->manualPause;
-                ForTargets(UpdatePause);
+                TogglePause();
             }
             if constexpr (V0Build)
                 if (command == 3)

@@ -1,10 +1,10 @@
 # Plume — Installation et utilisation
 
-Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.3.1** est destinée à Windows 11 64 bits.
+Plume affiche une vidéo derrière les icônes de chaque écran. Cette version **1.3.2** est destinée à Windows 11 64 bits.
 
 ## Installation recommandée
 
-1. Télécharger **Plume-1.3.1-Setup.exe** depuis la page officielle de publication.
+1. Télécharger **Plume-1.3.2-Setup.exe** depuis la page officielle de publication.
 2. Fermer une éventuelle version de Plume déjà ouverte, puis lancer le setup.
 3. Choisir les raccourcis et, si nécessaire, **Installer FFmpeg** pour préparer les vidéos. Cette option nécessite Internet et télécharge une application tierce via WinGet ; elle est facultative.
 4. Lancer **Plume** depuis le menu Démarrer.
@@ -34,7 +34,7 @@ La barre avance selon le travail réellement effectué. Elle indique le pourcent
 
 La section **Vidéos préparées** liste les vidéos déjà converties : cliquez sur l’écran voulu pour en appliquer une immédiatement. La corbeille supprime définitivement une copie inutilisée, sans toucher au fichier d’origine. **Échanger** inverse les vidéos de deux écrans.
 
-**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer** arrête le fond de cet écran. **Pause** suspend les fonds. Sur un portable, **Sur batterie** permet de choisir entre **Mettre en pause** (par défaut) et **Continuer**. Le logiciel se met aussi en pause lors d’un plein écran sur l’écran concerné, quand des fenêtres cachent entièrement le fond, du verrouillage et de la veille.
+**Remplir l’écran** recadre ; **Vidéo entière** conserve l’image avec des bandes. **Retirer** arrête le fond de cet écran. **Pause** suspend les fonds, et ce choix est gardé au prochain démarrage, jusqu’à **Reprendre**. Sur un portable, **Sur batterie** permet de choisir entre **Mettre en pause** (par défaut) et **Continuer**. Le logiciel se met aussi en pause lors d’un plein écran sur l’écran concerné, quand des fenêtres cachent entièrement le fond, du verrouillage et de la veille.
 
 Fermer l’interface laisse les fonds actifs. L’icône de notification ou un nouveau lancement rouvre l’interface. Le menu **⋯** propose **Quitter**, qui arrête Plume et une éventuelle préparation en cours.
 

@@ -184,8 +184,7 @@ void ShowMoreMenu() {
 void Run(const Hit& h) {
     switch (h.action) {
     case Action::Pause:
-        application->manualPause = !application->manualPause;
-        ForTargets(UpdatePause);
+        TogglePause();
         break;
     case Action::Update:
         SearchUpdate();
